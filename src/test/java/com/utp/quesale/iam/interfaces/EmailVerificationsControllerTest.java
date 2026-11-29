@@ -49,28 +49,40 @@ class EmailVerificationsControllerTest {
     }
 
     @Test
-    @DisplayName("GET /confirm con el token del correo deja al estudiante verificado")
+    @DisplayName("POST /confirm con el token del correo deja al estudiante verificado")
     void confirmWithValidToken() throws Exception {
         String token = issueToken(3L);
 
-        mockMvc.perform(get("/api/v1/email-verifications/confirm").param("token", token))
+        mockMvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"" + token + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.studentId").value(3))
                 .andExpect(jsonPath("$.verified").value(true));
     }
 
     @Test
-    @DisplayName("GET /confirm con un token desconocido responde 404")
+    @DisplayName("POST /confirm con un token desconocido responde 404")
     void confirmWithUnknownToken() throws Exception {
-        mockMvc.perform(get("/api/v1/email-verifications/confirm").param("token", "inventado"))
+        mockMvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"inventado\"}"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    @DisplayName("GET /confirm sin token responde 400")
+    @DisplayName("POST /confirm sin token responde 400")
     void confirmWithoutToken() throws Exception {
-        mockMvc.perform(get("/api/v1/email-verifications/confirm"))
+        mockMvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Abrir el enlace con GET no verifica la cuenta")
+    void getDoesNotConfirm() throws Exception {
+        String token = issueToken(3L);
+
+        mockMvc.perform(get("/api/v1/email-verifications/confirm").param("token", token))
+                .andExpect(status().isMethodNotAllowed());
+
+        mockMvc.perform(get("/api/v1/email-verifications/status").header("X-Student-Id", 3))
+                .andExpect(jsonPath("$.verified").value(false));
     }
 
     @Test
@@ -82,7 +94,7 @@ class EmailVerificationsControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.verified").value(false));
 
-        mockMvc.perform(get("/api/v1/email-verifications/confirm").param("token", token));
+        mockMvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"" + token + "\"}"));
 
         mockMvc.perform(get("/api/v1/email-verifications/status").header("X-Student-Id", 3))
                 .andExpect(jsonPath("$.verified").value(true));
@@ -110,7 +122,7 @@ class EmailVerificationsControllerTest {
     @DisplayName("POST /resend de un correo ya verificado responde 409")
     void resendWhenVerified() throws Exception {
         String token = issueToken(3L);
-        mockMvc.perform(get("/api/v1/email-verifications/confirm").param("token", token));
+        mockMvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"" + token + "\"}"));
 
         mockMvc.perform(post("/api/v1/email-verifications/resend").header("X-Student-Id", 3))
                 .andExpect(status().isConflict());
