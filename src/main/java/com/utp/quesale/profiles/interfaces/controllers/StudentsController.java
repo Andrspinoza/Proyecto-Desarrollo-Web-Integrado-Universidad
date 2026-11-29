@@ -64,13 +64,13 @@ public class StudentsController {
 
     @PutMapping("/me/profile")
     @Operation(summary = "Crear o actualizar mi perfil",
-            description = "Carrera, ciclo, sede, género, fecha de nacimiento (se publica solo la edad), descripción, visibilidad, intereses y habilidades. Reemplaza los intereses y habilidades anteriores.")
+            description = "Carrera, ciclo, sede, género, fecha de nacimiento (se publica solo la edad), descripción, visibilidad, a quién quiere conocer (interestedIn), intereses y habilidades. Reemplaza los intereses y habilidades anteriores.")
     public StudentResource saveProfile(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId,
                                        @Valid @RequestBody UpsertProfileResource resource) {
         return withPhoto(StudentResourceAssembler.toResourceFromDto(profileHandler.handle(new UpsertProfileCommand(
                 studentId, resource.career(), resource.cycle(), resource.description(), resource.visibility(),
                 resource.gender(), resource.birthDate(), resource.campus(),
-                resource.interestIds(), resource.skillIds()))), studentId);
+                resource.interestIds(), resource.skillIds(), resource.interestedIn()))), studentId);
     }
 
     @GetMapping("/{id}")

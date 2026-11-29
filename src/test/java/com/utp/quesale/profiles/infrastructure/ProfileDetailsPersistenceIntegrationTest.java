@@ -41,9 +41,14 @@ class ProfileDetailsPersistenceIntegrationTest {
                 + "\"gender\":\"MALE\",\"birthDate\":\"2002-03-04\",\"campus\":\"Lima Centro\",\"interestIds\":["
                 + cafe.id() + "," + voley.id() + "],\"skillIds\":[]}";
         mvc.perform(put("/api/v1/students/me/profile").header("X-Student-Id", 1).contentType("application/json").content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profile.interestedIn").value("EVERYONE"));
+        mvc.perform(put("/api/v1/students/me/profile").header("X-Student-Id", 1).contentType("application/json")
+                .content(body.replace("\"skillIds\":[]}", "\"skillIds\":[],\"interestedIn\":\"FEMALE\"}")))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/v1/students/me").header("X-Student-Id", 1))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profile.interestedIn").value("FEMALE"))
                 .andExpect(jsonPath("$.profile.gender").value("MALE"))
                 .andExpect(jsonPath("$.profile.campus").value("Lima Centro"))
                 .andExpect(jsonPath("$.profile.birthDate").value("2002-03-04"))

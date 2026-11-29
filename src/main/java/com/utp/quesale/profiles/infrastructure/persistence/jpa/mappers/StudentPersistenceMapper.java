@@ -60,6 +60,7 @@ public class StudentPersistenceMapper {
             profile.setDescription(source.getDescription());
             profile.setVisibility(source.getVisibility());
             profile.setGender(source.getGender());
+            profile.setInterestedIn(source.getInterestedIn());
             profile.setBirthDate(source.getBirthDate());
             profile.setCampus(source.getCampus());
             profile.getInterests().clear();
@@ -77,6 +78,7 @@ public class StudentPersistenceMapper {
                 entity.getInterests().stream().map(InterestJpaEntity::getId).toList(),
                 entity.getSkills().stream().map(SkillJpaEntity::getId).toList());
         profile.restoreDetails(entity.getGender(), entity.getBirthDate(), entity.getCampus());
+        profile.changeInterestedIn(entity.getInterestedIn());
         return profile;
     }
 }

@@ -1,6 +1,7 @@
 package com.utp.quesale.profiles.infrastructure.persistence.jpa.entities;
 
 import com.utp.quesale.profiles.domain.valueobjects.Gender;
+import com.utp.quesale.profiles.domain.valueobjects.GenderPreference;
 import com.utp.quesale.profiles.domain.valueobjects.Visibility;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -43,6 +44,10 @@ public class ProfileJpaEntity {
     @Enumerated(EnumType.STRING)
     @Column(length = 12)
     private Gender gender;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "interested_in", length = 10)
+    private GenderPreference interestedIn;
 
     @Column(name = "birth_date")
     private LocalDate birthDate;

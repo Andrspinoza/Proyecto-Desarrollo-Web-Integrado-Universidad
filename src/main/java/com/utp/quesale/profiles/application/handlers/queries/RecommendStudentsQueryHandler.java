@@ -74,6 +74,7 @@ public class RecommendStudentsQueryHandler {
                 .filter(candidate -> candidate.getProfile() != null
                         && candidate.getProfile().getVisibility() == Visibility.PUBLIC)
                 .filter(candidate -> !related.contains(candidate.getId()))
+                .filter(candidate -> mine.isMutualMatchFor(candidate.getProfile()))
                 .filter(candidate -> iam.isEmailVerified(candidate.getId()))
                 .filter(candidate -> !moderation.isBlocked(viewerId, candidate.getId()))
                 .map(candidate -> new Scored(candidate, AffinityCalculator.calculate(mine, candidate.getProfile())))

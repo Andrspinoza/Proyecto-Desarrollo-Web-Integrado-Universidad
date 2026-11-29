@@ -1,6 +1,7 @@
 package com.utp.quesale.profiles.interfaces.resources;
 
 import com.utp.quesale.profiles.domain.valueobjects.Gender;
+import com.utp.quesale.profiles.domain.valueobjects.GenderPreference;
 import com.utp.quesale.profiles.domain.valueobjects.Visibility;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,5 +21,6 @@ public record UpsertProfileResource(@NotBlank @Size(max = 80) String career,
                                     @Past LocalDate birthDate,
                                     @Size(max = 60) String campus,
                                     @Size(max = 15) Set<Long> interestIds,
-                                    @Size(max = 15) Set<Long> skillIds) {
+                                    @Size(max = 15) Set<Long> skillIds,
+                                    GenderPreference interestedIn) {
 }

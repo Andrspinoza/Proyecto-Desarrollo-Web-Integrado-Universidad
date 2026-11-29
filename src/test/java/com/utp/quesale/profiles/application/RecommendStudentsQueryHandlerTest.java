@@ -105,6 +105,24 @@ class RecommendStudentsQueryHandlerTest {
         assertEquals(List.of(5L), handler.handle(1L, 20).stream().map(item -> item.id()).toList());
     }
 
+    @Test void onlyRecommendsStudentsWhoseGenderPreferenceIsMutual() {
+        Student viewer = student(1, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L));
+        viewer.getProfile().restoreDetails(Gender.MALE, LocalDate.of(2003, 5, 10), "Lima");
+        viewer.changeInterestedIn(GenderPreference.FEMALE);
+        all.add(viewer);
+        Student likesMen = student(2, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L));
+        likesMen.changeInterestedIn(GenderPreference.MALE);
+        Student likesWomen = student(3, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L));
+        likesWomen.changeInterestedIn(GenderPreference.FEMALE);
+        Student man = student(4, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L));
+        man.getProfile().restoreDetails(Gender.MALE, LocalDate.of(2003, 5, 10), "Lima");
+        all.add(likesMen);
+        all.add(likesWomen);
+        all.add(man);
+        all.add(student(5, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L)));
+        assertEquals(List.of(2L, 5L), handler.handle(1L, 20).stream().map(item -> item.id()).toList());
+    }
+
     @Test void theLimitIsRespectedAndClampedBetweenOneAndFifty() {
         all.add(student(1, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of()));
         for (long id = 2; id <= 60; id++) all.add(student(id, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of()));
