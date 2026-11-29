@@ -25,12 +25,13 @@ class RelatedStudentIdsTest {
                 status == ConnectionStatus.PENDING ? null : now.plusSeconds(60));
     }
 
-    @Test void returnsTheOtherSideOfAcceptedAndPendingConnectionsInBothDirections() {
+    @Test void returnsAcceptedConnectionsAndPendingRequestsISentButNotTheOnesIReceived() {
         when(repository.findAllByStudentId(1L)).thenReturn(List.of(
                 connection(1, 1, 2, ConnectionStatus.PENDING),
                 connection(2, 3, 1, ConnectionStatus.ACCEPTED),
                 connection(3, 1, 4, ConnectionStatus.REJECTED),
-                connection(4, 5, 1, ConnectionStatus.CANCELLED)));
+                connection(4, 5, 1, ConnectionStatus.CANCELLED),
+                connection(5, 6, 1, ConnectionStatus.PENDING)));
         assertEquals(Set.of(2L, 3L), facade.relatedStudentIds(1L));
     }
 
