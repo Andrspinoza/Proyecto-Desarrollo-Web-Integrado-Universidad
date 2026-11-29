@@ -165,6 +165,7 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-20 | ✅ | **Despliegue**: 3 VPS de Contabo con K3s (etcd embebido) sobre WireGuard, creadas con Terraform, configuradas con Ansible y publicadas con GitHub Actions (imagen en GHCR). Reemplaza el hosting de D-09 | Presupuesto del equipo y lo visto en el bootcamp de Tecsup |
 | D-23 | ✅ | Medición de uso con PostHog en el frontend: clave en `vars.POSTHOG_KEY`, sin autocaptura ni grabación | Pedido del profesor: ver qué usa más la gente |
 | D-24 | ✅ | `interestedIn` (MALE, FEMALE, EVERYONE) en el perfil; las recomendaciones exigen que encaje en los dos sentidos | Requisito del producto |
+| D-25 | ✅ | En FREE las solicitudes recibidas se ven solo como número y miniaturas de 10 px; pedir a quien ya te pidió es match. `PREMIUM_ADMIRERS_LOCKED=false` lo apaga | Modelo freemium |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
@@ -495,4 +496,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-10-21 | André · Claude Code | Punto 11 de «Antes de abrir el PR»: `ApplicationStartupTest` arranca la aplicación completa en `./mvnw test` | `main` quedó sin arrancar por una fachada sin implementación (PR #28) y los tests con repositorios falsos no lo detectaron |
 | 2026-11-18 | André | D-18 (verificación de correo), D-19 (llamadas WebRTC), D-20 (despliegue en Contabo con K3s; reemplaza el hosting de D-09) y D-21 (aviso de match). `IamContextFacade` suma `isEmailVerified` e `isEmailVerificationRequired`; `ProfilesContextFacade` suma `firstNameOfStudent`; `Student` emite `StudentRegisteredEvent` | Requisitos del producto para el APF3 y despliegue del equipo |
 | 2026-11-19 | André | D-16 reemplazada por D-22 (JWT): login, filtro HTTP y autorización STOMP; páginas de prueba con inicio de sesión | PR #42 fusionado; `calls` y `notifications` sobre JWT |
-| 2026-11-29 | André | D-23 (PostHog) y D-24 (preferencia de género) | Medir el uso y filtrar Descubrir |
+| 2026-11-29 | André | D-23 (PostHog), D-24 (preferencia de género) y D-25 (admiradores) | Medir el uso y filtrar Descubrir |
