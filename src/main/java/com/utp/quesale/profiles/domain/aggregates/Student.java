@@ -4,6 +4,7 @@ import com.utp.quesale.profiles.domain.entities.Profile;
 import com.utp.quesale.profiles.domain.events.StudentRegisteredEvent;
 import com.utp.quesale.profiles.domain.valueobjects.Career;
 import com.utp.quesale.profiles.domain.valueobjects.Gender;
+import com.utp.quesale.profiles.domain.valueobjects.GenderPreference;
 import com.utp.quesale.profiles.domain.valueobjects.StudyCycle;
 import com.utp.quesale.profiles.domain.valueobjects.Visibility;
 import com.utp.quesale.profiles.domain.valueobjects.FullName;
@@ -72,6 +73,8 @@ public class Student extends AbstractDomainAggregateRoot<Student> {
         profile.replaceInterests(interestIds);
         profile.replaceSkills(skillIds);
     }
+
+    public void changeInterestedIn(GenderPreference preference) { requireProfile().changeInterestedIn(preference); }
 
     public void addInterest(Long interestId) { requireProfile().addInterest(interestId); }
     public void removeInterest(Long interestId) { requireProfile().removeInterest(interestId); }

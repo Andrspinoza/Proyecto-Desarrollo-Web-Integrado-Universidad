@@ -2,6 +2,7 @@ package com.utp.quesale.profiles.domain.entities;
 
 import com.utp.quesale.profiles.domain.valueobjects.Career;
 import com.utp.quesale.profiles.domain.valueobjects.Gender;
+import com.utp.quesale.profiles.domain.valueobjects.GenderPreference;
 import com.utp.quesale.profiles.domain.valueobjects.StudyCycle;
 import com.utp.quesale.profiles.domain.valueobjects.Visibility;
 
@@ -20,6 +21,7 @@ public class Profile {
     private String description;
     private Visibility visibility;
     private Gender gender = Gender.UNDISCLOSED;
+    private GenderPreference interestedIn = GenderPreference.EVERYONE;
     private LocalDate birthDate;
     private String campus;
     private final Set<Long> interestIds;
@@ -65,6 +67,14 @@ public class Profile {
         this.gender = gender == null ? Gender.UNDISCLOSED : gender;
         this.birthDate = birthDate;
         this.campus = campus;
+    }
+
+    public void changeInterestedIn(GenderPreference preference) {
+        this.interestedIn = preference == null ? GenderPreference.EVERYONE : preference;
+    }
+
+    public boolean isMutualMatchFor(Profile other) {
+        return interestedIn.accepts(other.gender) && other.interestedIn.accepts(gender);
     }
 
     public Integer ageOn(LocalDate today) {
@@ -115,6 +125,7 @@ public class Profile {
     public String getDescription() { return description; }
     public Visibility getVisibility() { return visibility; }
     public Gender getGender() { return gender; }
+    public GenderPreference getInterestedIn() { return interestedIn; }
     public LocalDate getBirthDate() { return birthDate; }
     public String getCampus() { return campus; }
     public Set<Long> getInterestIds() { return Collections.unmodifiableSet(interestIds); }
