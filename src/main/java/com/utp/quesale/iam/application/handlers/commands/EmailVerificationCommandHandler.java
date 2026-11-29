@@ -25,7 +25,7 @@ import java.time.Instant;
 @Service
 public class EmailVerificationCommandHandler {
 
-    static final String CONFIRM_PATH = "/api/v1/email-verifications/confirm?token=";
+    static final String CONFIRM_PATH = "/verificar?token=";
 
     private final EmailVerificationRepository repository;
     private final VerificationEmailSender sender;

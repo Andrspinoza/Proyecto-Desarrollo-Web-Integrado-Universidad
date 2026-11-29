@@ -6,10 +6,12 @@ import com.utp.quesale.iam.application.handlers.commands.EmailVerificationComman
 import com.utp.quesale.iam.application.handlers.queries.GetEmailVerificationStatusQueryHandler;
 import com.utp.quesale.iam.application.queries.GetEmailVerificationStatusQuery;
 import com.utp.quesale.iam.interfaces.assemblers.EmailVerificationResourceAssembler;
+import com.utp.quesale.iam.interfaces.resources.ConfirmEmailVerificationResource;
 import com.utp.quesale.iam.interfaces.resources.EmailVerificationStatusResource;
 import com.utp.quesale.shared.interfaces.rest.RequestHeaders;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,11 +28,12 @@ public class EmailVerificationsController {
         this.statusHandler = statusHandler;
     }
 
-    @GetMapping("/confirm")
-    @Operation(summary = "Confirmar el correo con el token recibido por email")
-    public EmailVerificationStatusResource confirm(@RequestParam String token) {
+    @PostMapping("/confirm")
+    @Operation(summary = "Confirmar el correo con el token recibido por email",
+            description = "Es POST para que abrir el enlace del correo no verifique la cuenta: solo el botón de la página lo hace.")
+    public EmailVerificationStatusResource confirm(@Valid @RequestBody ConfirmEmailVerificationResource body) {
         return EmailVerificationResourceAssembler.toResourceFromDto(
-                commandHandler.handle(new ConfirmEmailVerificationCommand(token)));
+                commandHandler.handle(new ConfirmEmailVerificationCommand(body.token())));
     }
 
     @PostMapping("/resend")

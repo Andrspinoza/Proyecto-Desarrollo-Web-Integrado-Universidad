@@ -56,7 +56,7 @@ class EmailVerificationCommandHandlerTest {
         RecordingVerificationEmailSender.Sent sent = sender.last();
         assertEquals("camila@utp.edu.pe", sent.toEmail());
         assertEquals("Camila", sent.recipientName());
-        assertTrue(sent.link().startsWith(BASE_URL + "/api/v1/email-verifications/confirm?token="));
+        assertTrue(sent.link().startsWith(BASE_URL + "/verificar?token="));
         assertTrue(repository.findByTokenHash(VerificationToken.hashOf(sent.token())).isPresent());
         assertTrue(repository.findByTokenHash(sent.token()).isEmpty());
     }

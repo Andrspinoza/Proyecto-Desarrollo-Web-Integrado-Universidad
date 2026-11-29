@@ -40,7 +40,7 @@ class AuthFlowMySqlTest {
         var link = ArgumentCaptor.forClass(String.class);
         verify(sender, timeout(3000)).send(anyString(), anyString(), link.capture());
         String token = link.getValue().substring(link.getValue().indexOf("token=") + 6);
-        mvc.perform(get("/api/v1/email-verifications/confirm").param("token", token)).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"" + token + "\"}")).andExpect(status().isOk());
         mvc.perform(post("/api/v1/auth/login").contentType("application/json").content(login))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
         mvc.perform(get("/api/v1/meetups").header("X-Student-Id", "1")).andExpect(status().isUnauthorized());

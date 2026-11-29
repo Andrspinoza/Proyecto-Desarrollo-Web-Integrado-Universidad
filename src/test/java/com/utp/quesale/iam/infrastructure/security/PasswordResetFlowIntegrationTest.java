@@ -41,7 +41,7 @@ class PasswordResetFlowIntegrationTest {
         var verificationLink = ArgumentCaptor.forClass(String.class);
         verify(verificationSender, timeout(3000)).send(anyString(), anyString(), verificationLink.capture());
         String verificationToken = verificationLink.getValue().substring(verificationLink.getValue().indexOf("token=") + 6);
-        mvc.perform(get("/api/v1/email-verifications/confirm").param("token", verificationToken)).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"" + verificationToken + "\"}")).andExpect(status().isOk());
 
         mvc.perform(post("/api/v1/auth/forgot-password").contentType("application/json").content("{\"email\":\"nadie@reset.edu\"}"))
                 .andExpect(status().isAccepted());
