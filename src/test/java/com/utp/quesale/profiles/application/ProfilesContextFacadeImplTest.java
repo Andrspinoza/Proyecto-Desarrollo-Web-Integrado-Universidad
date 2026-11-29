@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 
 class ProfilesContextFacadeImplTest {
     private final StudentRepository students = mock(StudentRepository.class);
-    private final ProfilesContextFacade facade = new ProfilesContextFacadeImpl(students);
+    private final ProfilesContextFacade facade = new ProfilesContextFacadeImpl(students, org.mockito.Mockito.mock(com.utp.quesale.profiles.domain.repositories.StudentPhotoRepository.class));
 
     @Test
     void checksStudentExistence() {
@@ -55,6 +55,8 @@ class ProfilesContextFacadeImplTest {
     void registersInjectableFacadeBean() {
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean(StudentRepository.class, () -> students);
+            context.registerBean(com.utp.quesale.profiles.domain.repositories.StudentPhotoRepository.class,
+                    () -> org.mockito.Mockito.mock(com.utp.quesale.profiles.domain.repositories.StudentPhotoRepository.class));
             context.scan("com.utp.quesale.profiles.application.acl");
             context.refresh();
 

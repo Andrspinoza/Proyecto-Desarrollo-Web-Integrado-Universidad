@@ -54,7 +54,7 @@ class ConnectionApplicationHandlersTest {
         dispatchedAggregates = new AtomicInteger();
         DomainEventDispatcher events = aggregate -> dispatchedAggregates.incrementAndGet();
         commandHandler = new ConnectionCommandHandler(repository, events, profiles, moderation);
-        listHandler = new ListConnectionsQueryHandler(repository);
+        listHandler = new ListConnectionsQueryHandler(repository, studentId -> true);
     }
 
     @Test
@@ -80,12 +80,37 @@ class ConnectionApplicationHandlersTest {
     }
 
     @Test
-    void rejectsDuplicateActiveConnectionsInEitherDirection() {
+    void rejectsADuplicateRequestInTheSameDirection() {
         commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, RECIPIENT_ID));
 
         assertThrows(IllegalStateException.class,
-                () -> commandHandler.handle(new CreateConnectionCommand(RECIPIENT_ID, REQUESTER_ID)));
+                () -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, RECIPIENT_ID)));
         assertEquals(1, repository.findAllByStudentId(REQUESTER_ID).size());
+    }
+
+    @Test
+    void requestingSomeoneWhoAlreadyRequestedYouIsAnInstantMatch() {
+        commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, RECIPIENT_ID));
+
+        ConnectionDto match = commandHandler.handle(new CreateConnectionCommand(RECIPIENT_ID, REQUESTER_ID));
+
+        assertEquals(ConnectionStatus.ACCEPTED, match.status());
+        assertEquals(REQUESTER_ID, match.requesterId());
+        assertEquals(1, repository.findAllByStudentId(REQUESTER_ID).size());
+        assertEquals(2, dispatchedAggregates.get());
+        assertThrows(IllegalStateException.class,
+                () -> commandHandler.handle(new CreateConnectionCommand(RECIPIENT_ID, REQUESTER_ID)));
+    }
+
+    @Test
+    void withoutAPaidPlanTheRequestsYouReceivedAreHidden() {
+        ListConnectionsQueryHandler free = new ListConnectionsQueryHandler(repository, studentId -> false);
+        commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, RECIPIENT_ID));
+
+        assertTrue(free.handle(new ListConnectionsQuery(RECIPIENT_ID, null)).isEmpty());
+        assertEquals(1, free.handle(new ListConnectionsQuery(REQUESTER_ID, null)).size());
+        assertThrows(ConnectionOperationForbiddenException.class, () -> free.handleReceived(RECIPIENT_ID));
+        assertEquals(1, listHandler.handleReceived(RECIPIENT_ID).size());
     }
 
     @Test

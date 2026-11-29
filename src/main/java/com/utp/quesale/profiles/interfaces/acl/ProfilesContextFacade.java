@@ -12,4 +12,8 @@ public interface ProfilesContextFacade {
     default Optional<String> firstNameOfStudent(Long studentId) {
         return Optional.empty();
     }
+
+    default Optional<byte[]> photoOfStudent(Long studentId) {
+        return Optional.empty();
+    }
 }

@@ -57,6 +57,16 @@ public class ConnectionCommandHandler {
             throw new ConnectionOperationForbiddenException(
                     "A connection cannot be requested between blocked students");
         }
+        var reverse = connectionRepository.findAllReceivedByStudentId(command.requesterId()).stream()
+                .filter(connection -> connection.getRequesterId().equals(command.recipientId()))
+                .findFirst();
+        if (reverse.isPresent()) {
+            Connection match = reverse.get();
+            match.accept(command.requesterId());
+            connectionRepository.update(match);
+            events.dispatch(match);
+            return ConnectionsDtoAssembler.toDto(match);
+        }
         if (connectionRepository.existsBetweenWithStatuses(
                 command.requesterId(), command.recipientId(), ACTIVE_STATUSES)) {
             throw new IllegalStateException("An active connection already exists between these students");

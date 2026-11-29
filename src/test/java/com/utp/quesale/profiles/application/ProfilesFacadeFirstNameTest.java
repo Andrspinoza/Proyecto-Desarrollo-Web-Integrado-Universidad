@@ -16,7 +16,7 @@ import static org.mockito.Mockito.*;
 class ProfilesFacadeFirstNameTest {
 
     private final StudentRepository students = mock(StudentRepository.class);
-    private final ProfilesContextFacade facade = new ProfilesContextFacadeImpl(students);
+    private final ProfilesContextFacade facade = new ProfilesContextFacadeImpl(students, org.mockito.Mockito.mock(com.utp.quesale.profiles.domain.repositories.StudentPhotoRepository.class));
 
     @Test
     @DisplayName("Devuelve el nombre de pila del estudiante")

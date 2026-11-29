@@ -32,7 +32,8 @@ public class ConnectionsContextFacadeImpl implements ConnectionsContextFacade {
         if (studentId == null || studentId <= 0) return related;
         connectionRepository.findAllByStudentId(studentId).stream()
                 .filter(connection -> connection.getStatus() == ConnectionStatus.ACCEPTED
-                        || connection.getStatus() == ConnectionStatus.PENDING)
+                        || (connection.getStatus() == ConnectionStatus.PENDING
+                        && connection.getRequesterId().equals(studentId)))
                 .forEach(connection -> related.add(connection.getRequesterId().equals(studentId)
                         ? connection.getRecipientId() : connection.getRequesterId()));
         return related;
