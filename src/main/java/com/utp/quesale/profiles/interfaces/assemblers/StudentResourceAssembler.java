@@ -18,7 +18,8 @@ public class StudentResourceAssembler {
         ProfileResource profileResource = profile == null ? null
                 : new ProfileResource(profile.career(), profile.cycle(), profile.description(),
                         profile.visibility(), profile.interestIds(), profile.skillIds(),
-                        profile.gender(), profile.age(), profile.campus(), profile.birthDate());
+                        profile.gender(), profile.age(), profile.campus(), profile.birthDate(),
+                        profile.interestedIn());
         return new StudentResource(dto.id(), dto.recordId(), dto.universityId(), dto.email(),
                 dto.firstName(), dto.lastName(), dto.createdAt(), profileResource);
     }

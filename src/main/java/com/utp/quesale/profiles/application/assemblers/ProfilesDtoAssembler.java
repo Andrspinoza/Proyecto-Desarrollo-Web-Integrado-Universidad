@@ -54,6 +54,7 @@ public final class ProfilesDtoAssembler {
         return new ProfileDto(profile.getCareer().value(), profile.getCycle().value(),
                 profile.getDescription(), profile.getVisibility(), profile.getInterestIds(), profile.getSkillIds(),
                 profile.getGender(), profile.ageOn(today), profile.getCampus(),
-                includeBirthDate ? profile.getBirthDate() : null);
+                includeBirthDate ? profile.getBirthDate() : null,
+                includeBirthDate ? profile.getInterestedIn() : null);
     }
 }

@@ -39,6 +39,7 @@ public class UpsertProfileCommandHandler {
                 command.description(), command.visibility(), command.gender(), command.birthDate(),
                 command.campus(), orEmpty(command.interestIds()), orEmpty(command.skillIds()),
                 LocalDate.ofInstant(clock.instant(), LIMA));
+        if (command.interestedIn() != null) student.changeInterestedIn(command.interestedIn());
         return ProfilesDtoAssembler.toOwnDto(repository.update(student));
     }
 

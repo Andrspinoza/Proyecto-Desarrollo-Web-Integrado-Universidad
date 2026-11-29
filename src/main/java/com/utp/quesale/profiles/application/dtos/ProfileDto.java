@@ -1,6 +1,7 @@
 package com.utp.quesale.profiles.application.dtos;
 
 import com.utp.quesale.profiles.domain.valueobjects.Gender;
+import com.utp.quesale.profiles.domain.valueobjects.GenderPreference;
 import com.utp.quesale.profiles.domain.valueobjects.Visibility;
 
 import java.time.LocalDate;
@@ -8,7 +9,8 @@ import java.util.Set;
 
 public record ProfileDto(String career, int cycle, String description, Visibility visibility,
                          Set<Long> interestIds, Set<Long> skillIds,
-                         Gender gender, Integer age, String campus, LocalDate birthDate) {
+                         Gender gender, Integer age, String campus, LocalDate birthDate,
+                         GenderPreference interestedIn) {
     public ProfileDto {
         interestIds = Set.copyOf(interestIds);
         skillIds = Set.copyOf(skillIds);
@@ -16,6 +18,6 @@ public record ProfileDto(String career, int cycle, String description, Visibilit
 
     public ProfileDto(String career, int cycle, String description, Visibility visibility,
                       Set<Long> interestIds, Set<Long> skillIds) {
-        this(career, cycle, description, visibility, interestIds, skillIds, null, null, null, null);
+        this(career, cycle, description, visibility, interestIds, skillIds, null, null, null, null, null);
     }
 }
