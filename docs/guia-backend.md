@@ -514,6 +514,7 @@ public interface SubscriptionsContextFacade {
     int dailyConnectionRequestLimit(Long studentId);
     int dailyMeetupRequestLimit(Long studentId);
     int activeOrganizedMeetupLimit(Long studentId);
+    boolean seesWhoLikesYou(Long studentId);      // planes de pago: ven quién les envió solicitud
 }
 ```
 
@@ -800,11 +801,11 @@ sigue siendo la vía para enviar, guardar y consultar el historial.
 
 - **`Plan`** (enum con sus límites; `-1` = sin límite):
 
-  | Plan | Precio | Solicitudes de conexión/día | Solicitudes a meetups/día | Meetups organizados activos |
-  |---|---|---|---|---|
-  | FREE | S/ 0 | 5 | 3 | 1 |
-  | CAMPUS | S/ 9.90 | -1 | -1 | -1 |
-  | CAMPUS_PRO | S/ 19.90 | -1 | -1 | -1 |
+  | Plan | Precio | Solicitudes de conexión/día | Solicitudes a meetups/día | Meetups organizados activos | Ve quién le dio interés |
+  |---|---|---|---|---|---|
+  | FREE | S/ 0 | 5 | 3 | 1 | No: solo cuántos y fotos difuminadas |
+  | CAMPUS | S/ 9.90 | -1 | -1 | -1 | Sí |
+  | CAMPUS_PRO | S/ 19.90 | -1 | -1 | -1 | Sí |
 
   Los precios son hipótesis del modelo de negocio, no ventas reales.
 - **`Subscription`**: `studentId`, `plan`, `status` (ACTIVE, CANCELLED), `startedAt`, `endsAt`.
