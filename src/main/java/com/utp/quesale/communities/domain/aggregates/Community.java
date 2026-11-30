@@ -81,6 +81,16 @@ public class Community extends AbstractDomainAggregateRoot<Community> {
         return new CommunityPost(id, authorId, content);
     }
 
+    public CommunityChatMessage sendChatMessage(Long authorId, String content) {
+        if (id == null) throw new IllegalStateException("Community must be saved before chatting");
+        if (!isMember(authorId)) throw new NotMemberException(authorId);
+        return new CommunityChatMessage(id, authorId, content);
+    }
+
+    public List<Long> getMemberIds() {
+        return memberships.stream().map(Membership::getStudentId).toList();
+    }
+
     public boolean isMember(Long studentId) {
         return findMembership(studentId).isPresent();
     }

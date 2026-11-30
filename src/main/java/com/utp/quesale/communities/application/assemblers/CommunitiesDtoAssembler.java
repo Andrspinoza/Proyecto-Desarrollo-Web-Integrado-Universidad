@@ -1,9 +1,11 @@
 package com.utp.quesale.communities.application.assemblers;
 
 import com.utp.quesale.communities.application.dtos.CommunityDto;
+import com.utp.quesale.communities.application.dtos.CommunityChatMessageDto;
 import com.utp.quesale.communities.application.dtos.CommunityPostDto;
 import com.utp.quesale.communities.application.dtos.MembershipDto;
 import com.utp.quesale.communities.domain.aggregates.Community;
+import com.utp.quesale.communities.domain.aggregates.CommunityChatMessage;
 import com.utp.quesale.communities.domain.entities.CommunityPost;
 import com.utp.quesale.communities.domain.entities.Membership;
 
@@ -40,5 +42,10 @@ public final class CommunitiesDtoAssembler {
                 post.getContent(),
                 post.getCreatedAt()
         );
+    }
+
+    public static CommunityChatMessageDto toDto(CommunityChatMessage message) {
+        return new CommunityChatMessageDto(message.getId(), message.getCommunityId(), message.getAuthorId(),
+                message.getContent(), message.getSentAt());
     }
 }
