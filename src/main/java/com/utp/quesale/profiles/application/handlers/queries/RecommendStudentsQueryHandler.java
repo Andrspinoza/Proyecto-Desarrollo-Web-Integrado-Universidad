@@ -75,9 +75,11 @@ public class RecommendStudentsQueryHandler {
                 .filter(candidate -> !related.contains(candidate.getId()))
                 .filter(candidate -> iam.isEmailVerified(candidate.getId()))
                 .filter(candidate -> !moderation.isBlocked(viewerId, candidate.getId()))
-                .map(candidate -> new Scored(candidate, AffinityCalculator.calculate(mine, candidate.getProfile()),
-                        mine.preferenceRankFor(candidate.getProfile()),
-                        candidate.getUniversityId().equals(viewer.getUniversityId())))
+                .map(candidate -> {
+                    boolean sameUniversity = candidate.getUniversityId().equals(viewer.getUniversityId());
+                    return new Scored(candidate, AffinityCalculator.calculate(mine, candidate.getProfile(), sameUniversity),
+                            mine.preferenceRankFor(candidate.getProfile()), sameUniversity);
+                })
                 .sorted(Comparator.comparingInt(Scored::preferenceRank).reversed()
                         .thenComparing(Comparator.comparingInt((Scored item) -> item.score().percent()).reversed())
                         .thenComparing(Scored::sameUniversity, Comparator.reverseOrder())
@@ -98,6 +100,7 @@ public class RecommendStudentsQueryHandler {
                 profile.getCampus(), profile.getDescription(), score.percent(),
                 names(score.sharedInterestIds(), interestNames), names(score.sharedSkillIds(), skillNames),
                 score.sameCareer(), score.sameCampus(), score.cycleDifference(),
+                score.relatedCareerArea() == null ? null : score.relatedCareerArea().label(), score.campusProximity().name(),
                 names(profile.getInterestIds(), interestNames).stream().limit(MAX_INTERESTS_SHOWN).toList());
     }
 

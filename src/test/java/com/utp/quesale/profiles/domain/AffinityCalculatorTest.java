@@ -2,7 +2,9 @@ package com.utp.quesale.profiles.domain;
 
 import com.utp.quesale.profiles.domain.entities.Profile;
 import com.utp.quesale.profiles.domain.services.AffinityCalculator;
+import com.utp.quesale.profiles.domain.valueobjects.CampusProximity;
 import com.utp.quesale.profiles.domain.valueobjects.Career;
+import com.utp.quesale.profiles.domain.valueobjects.CareerArea;
 import com.utp.quesale.profiles.domain.valueobjects.Gender;
 import com.utp.quesale.profiles.domain.valueobjects.StudyCycle;
 import com.utp.quesale.profiles.domain.valueobjects.Visibility;
@@ -78,6 +80,58 @@ class AffinityCalculatorTest {
                 profile("B", 3, null, List.of(2L, 3L, 4L), List.of(8L, 9L)));
         assertEquals(Set.of(2L, 3L), score.sharedInterestIds());
         assertEquals(Set.of(8L), score.sharedSkillIds());
+    }
+
+    @Test void aRelatedCareerOfTheSameAreaIsWorthFifteen() {
+        var health = AffinityCalculator.calculate(
+                profile("Medicina", 1, null, List.of(), List.of()),
+                profile("Enfermería", 9, null, List.of(), List.of()));
+        assertEquals(15, health.percent());
+        assertFalse(health.sameCareer());
+        assertEquals(CareerArea.HEALTH, health.relatedCareerArea());
+
+        var technology = AffinityCalculator.calculate(
+                profile("Ingeniería de Sistemas", 1, null, List.of(), List.of()),
+                profile("Ciencias de la Computación", 9, null, List.of(), List.of()));
+        assertEquals(CareerArea.TECHNOLOGY, technology.relatedCareerArea());
+
+        var unrelated = AffinityCalculator.calculate(
+                profile("Ingeniería de Sistemas", 1, null, List.of(), List.of()),
+                profile("Medicina", 9, null, List.of(), List.of()));
+        assertNull(unrelated.relatedCareerArea());
+        assertEquals(0, unrelated.percent());
+    }
+
+    @Test void nearbyCampusesScoreByZoneAndCity() {
+        var sameZone = AffinityCalculator.calculate(
+                profile("A", 1, "Los Olivos", List.of(), List.of()),
+                profile("B", 9, "Lima Norte", List.of(), List.of()), false);
+        assertEquals(CampusProximity.SAME_ZONE, sameZone.campusProximity());
+        assertEquals(7, sameZone.percent());
+
+        var sameCity = AffinityCalculator.calculate(
+                profile("A", 1, "Monterrico", List.of(), List.of()),
+                profile("B", 9, "Ate", List.of(), List.of()), false);
+        assertEquals(CampusProximity.SAME_CITY, sameCity.campusProximity());
+        assertEquals(3, sameCity.percent());
+
+        var sameDistrict = AffinityCalculator.calculate(
+                profile("A", 1, "San Isidro", List.of(), List.of()),
+                profile("B", 9, "San Isidro", List.of(), List.of()), false);
+        assertTrue(sameDistrict.sameCampus());
+        assertEquals(10, sameDistrict.percent());
+    }
+
+    @Test void anAmbiguousCampusNameOnlyMatchesInsideTheSameUniversity() {
+        var otherUniversity = AffinityCalculator.calculate(
+                profile("A", 1, "Ciudad Universitaria", List.of(), List.of()),
+                profile("B", 9, "Ciudad Universitaria", List.of(), List.of()), false);
+        assertEquals(CampusProximity.NONE, otherUniversity.campusProximity());
+
+        var sameUniversity = AffinityCalculator.calculate(
+                profile("A", 1, "Ciudad Universitaria", List.of(), List.of()),
+                profile("B", 9, "Ciudad Universitaria", List.of(), List.of()), true);
+        assertTrue(sameUniversity.sameCampus());
     }
 
     @Test void missingProfilesAreRejected() {
