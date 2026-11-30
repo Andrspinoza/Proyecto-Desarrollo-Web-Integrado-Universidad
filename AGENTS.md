@@ -167,6 +167,7 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-24 | ⛔ | ~~Filtro mutuo por `interestedIn`~~ — reemplazada por D-27 | Requisito del producto |
 | D-26 | ✅ | Código de 6 dígitos sin enlace (15 min, 5 intentos) en vez del enlace de D-18 | Outlook retenía el enlace |
 | D-27 | ✅ | Descubrir sugiere de todas las universidades; `interestedIn` ordena (primero quien encaja), no excluye | Socializar, no solo salir |
+| D-28 | ✅ | Culqi: prepago de 30 días (tarjeta o Yape); Campus S/ 5; llaves solo en el servidor | Cobro real |
 | D-25 | ✅ | En FREE las solicitudes recibidas se ven solo como número y miniaturas de 10 px; pedir a quien ya te pidió es match. `PREMIUM_ADMIRERS_LOCKED=false` lo apaga | Modelo freemium |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
@@ -499,4 +500,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-11-18 | André | D-18 (verificación de correo), D-19 (llamadas WebRTC), D-20 (despliegue en Contabo con K3s; reemplaza el hosting de D-09) y D-21 (aviso de match). `IamContextFacade` suma `isEmailVerified` e `isEmailVerificationRequired`; `ProfilesContextFacade` suma `firstNameOfStudent`; `Student` emite `StudentRegisteredEvent` | Requisitos del producto para el APF3 y despliegue del equipo |
 | 2026-11-19 | André | D-16 reemplazada por D-22 (JWT): login, filtro HTTP y autorización STOMP; páginas de prueba con inicio de sesión | PR #42 fusionado; `calls` y `notifications` sobre JWT |
 | 2026-11-29 | André | D-23 (PostHog), D-24 (preferencia de género) y D-25 (admiradores) | Medir el uso y filtrar Descubrir |
-| 2026-11-30 | André | D-26 y D-27 | Correo retenido; socializar |
+| 2026-11-30 | André | D-26 a D-28 | Correo, socializar, pagos |
