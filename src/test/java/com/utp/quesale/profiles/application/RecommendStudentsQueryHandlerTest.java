@@ -83,14 +83,18 @@ class RecommendStudentsQueryHandlerTest {
         assertEquals(0, result.get(1).affinityPercent());
     }
 
-    @Test void excludesMyselfOtherUniversitiesPrivateAndProfilelessCandidates() {
+    @Test void excludesMyselfPrivateAndProfilelessCandidatesButIncludesOtherUniversities() {
         all.add(student(1, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L)));
         all.add(student(2, 99, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L)));
         all.add(student(3, 10, "Sistemas", 7, "Lima", Visibility.PRIVATE, List.of(1L)));
         all.add(new Student(4L, new StudentRecordId(), 10L, "u4@utp.edu.pe", new FullName("Sin", "Perfil"),
                 Instant.parse("2026-01-01T00:00:00Z")));
         all.add(student(5, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L)));
-        assertEquals(List.of(5L), handler.handle(1L, 20).stream().map(item -> item.id()).toList());
+        var result = handler.handle(1L, 20);
+        assertEquals(List.of(5L, 2L), result.stream().map(item -> item.id()).toList());
+        assertTrue(result.get(0).sameUniversity());
+        assertFalse(result.get(1).sameUniversity());
+        assertEquals(99L, result.get(1).universityId());
     }
 
     @Test void excludesBlockedUnverifiedAndAlreadyRelatedStudents() {
@@ -105,7 +109,7 @@ class RecommendStudentsQueryHandlerTest {
         assertEquals(List.of(5L), handler.handle(1L, 20).stream().map(item -> item.id()).toList());
     }
 
-    @Test void onlyRecommendsStudentsWhoseGenderPreferenceIsMutual() {
+    @Test void studentsWhoFitMyPreferenceComeFirstButOthersStillAppear() {
         Student viewer = student(1, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L));
         viewer.getProfile().restoreDetails(Gender.MALE, LocalDate.of(2003, 5, 10), "Lima");
         viewer.changeInterestedIn(GenderPreference.FEMALE);
@@ -120,7 +124,7 @@ class RecommendStudentsQueryHandlerTest {
         all.add(likesWomen);
         all.add(man);
         all.add(student(5, 10, "Sistemas", 7, "Lima", Visibility.PUBLIC, List.of(1L)));
-        assertEquals(List.of(2L, 5L), handler.handle(1L, 20).stream().map(item -> item.id()).toList());
+        assertEquals(List.of(2L, 5L, 3L, 4L), handler.handle(1L, 20).stream().map(item -> item.id()).toList());
     }
 
     @Test void theLimitIsRespectedAndClampedBetweenOneAndFifty() {

@@ -28,21 +28,21 @@ public class StudentRecommendationsController {
         this.photos = photos;
     }
 
-    public record RecommendationResource(Long id, String firstName, String lastName, Integer age, Gender gender,
+    public record RecommendationResource(Long id, Long universityId, boolean sameUniversity, String firstName, String lastName, Integer age, Gender gender,
                                          String career, int cycle, String campus, String description,
                                          int affinityPercent, List<String> sharedInterests, List<String> sharedSkills,
                                          boolean sameCareer, boolean sameCampus, int cycleDifference,
                                          List<String> interests, String photoUrl) {}
 
     @GetMapping
-    @Operation(summary = "Estudiantes de mi universidad con quienes más afinidad tengo",
-            description = "La afinidad (0 a 100) ordena las sugerencias: 8 puntos por interés en común (hasta 5), 2 por habilidad en común (hasta 5), 25 por la misma carrera, hasta 15 por ciclo cercano y 10 por la misma sede. "
+    @Operation(summary = "Estudiantes de todas las universidades con quienes más afinidad tengo",
+            description = "Primero salen quienes encajan con mi preferencia de género (antes si también encaja la suya conmigo); dentro de cada grupo, la afinidad (0 a 100) ordena las sugerencias y, a igual afinidad, va primero mi universidad. Afinidad: 8 puntos por interés en común (hasta 5), 2 por habilidad en común (hasta 5), 25 por la misma carrera, hasta 15 por ciclo cercano y 10 por la misma sede. "
                     + "No es un match: solo una solicitud de conexión aceptada lo es. Excluye a quien ya está conectado, tiene solicitud pendiente, está bloqueado, no verificó su correo o tiene el perfil privado.")
     public List<RecommendationResource> recommendations(@RequestHeader(RequestHeaders.STUDENT_ID) Long viewerId,
                                                         @RequestParam(defaultValue = "20") int limit) {
         List<RecommendationDto> result = handler.handle(viewerId, limit);
         Map<Long, String> keys = photos.keysOf(result.stream().map(RecommendationDto::id).toList());
-        return result.stream().map(item -> new RecommendationResource(item.id(), item.firstName(), item.lastName(),
+        return result.stream().map(item -> new RecommendationResource(item.id(), item.universityId(), item.sameUniversity(), item.firstName(), item.lastName(),
                 item.age(), item.gender(), item.career(), item.cycle(), item.campus(), item.description(),
                 item.affinityPercent(), item.sharedInterests(), item.sharedSkills(), item.sameCareer(),
                 item.sameCampus(), item.cycleDifference(), item.interests(),
