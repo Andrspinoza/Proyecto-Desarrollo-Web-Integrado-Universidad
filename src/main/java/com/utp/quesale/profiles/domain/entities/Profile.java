@@ -77,6 +77,11 @@ public class Profile {
         return interestedIn.accepts(other.gender) && other.interestedIn.accepts(gender);
     }
 
+    public int preferenceRankFor(Profile other) {
+        if (!interestedIn.accepts(other.gender)) return 0;
+        return other.interestedIn.accepts(gender) ? 2 : 1;
+    }
+
     public Integer ageOn(LocalDate today) {
         return birthDate == null ? null : Period.between(birthDate, today).getYears();
     }
