@@ -19,7 +19,7 @@ public class StudentDiscoveryController {
     public StudentDiscoveryController(DiscoverStudentsQueryHandler handler) { this.handler = handler; }
 
     @GetMapping
-    @Operation(summary = "Buscar estudiantes verificados de mi universidad, sin estudiantes bloqueados")
+    @Operation(summary = "Buscar estudiantes verificados de todas las universidades, sin estudiantes bloqueados")
     public List<StudentSummary> discover(@RequestHeader(RequestHeaders.STUDENT_ID) Long viewerId,
                                          @RequestParam(defaultValue = "") String q) {
         return handler.handle(viewerId, q).stream()

@@ -164,8 +164,9 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-22 | ✅ | **Autenticación JWT (HS256, 1 h)** en `iam`: registro con contraseña BCrypt, `POST /api/v1/auth/login` solo con correo verificado, filtro HTTP que toma la identidad del token y autorización STOMP en `CONNECT`. `JWT_SECRET` (≥ 32 bytes) es obligatorio; `AUTH_ENABLED=false` solo para pruebas heredadas. Reemplaza D-16 | PR #42; el frontend separado consume la API con token |
 | D-20 | ✅ | **Despliegue**: 3 VPS de Contabo con K3s (etcd embebido) sobre WireGuard, creadas con Terraform, configuradas con Ansible y publicadas con GitHub Actions (imagen en GHCR). Reemplaza el hosting de D-09 | Presupuesto del equipo y lo visto en el bootcamp de Tecsup |
 | D-23 | ✅ | Medición de uso con PostHog en el frontend: clave en `vars.POSTHOG_KEY`, sin autocaptura ni grabación | Pedido del profesor: ver qué usa más la gente |
-| D-24 | ✅ | `interestedIn` (MALE, FEMALE, EVERYONE) en el perfil; las recomendaciones exigen que encaje en los dos sentidos | Requisito del producto |
+| D-24 | ⛔ | ~~Filtro mutuo por `interestedIn`~~ — reemplazada por D-27 | Requisito del producto |
 | D-26 | ✅ | Código de 6 dígitos sin enlace (15 min, 5 intentos) en vez del enlace de D-18 | Outlook retenía el enlace |
+| D-27 | ✅ | Descubrir sugiere de todas las universidades; `interestedIn` ordena (primero quien encaja), no excluye | Socializar, no solo salir |
 | D-25 | ✅ | En FREE las solicitudes recibidas se ven solo como número y miniaturas de 10 px; pedir a quien ya te pidió es match. `PREMIUM_ADMIRERS_LOCKED=false` lo apaga | Modelo freemium |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
@@ -486,7 +487,7 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | Fecha | Quién (persona · agente) | Cambio | Motivo |
 |---|---|---|---|
 | 2026-10-08 | André · Claude Code | Versión inicial de las reglas generales | Inicio del desarrollo del backend para el APF2 |
-| 2026-10-11 | André · Claude Code | Repo solo de API con Maven en la raíz (D-15 reemplaza D-11); `X-Student-Id` (D-16 reemplaza D-04); tests H2 (D-14); D-03 pendiente; D-05 decidida; secciones «Estado actual y quién sigue» y «Preguntas frecuentes»; calendario a la semana 11; guía técnica movida a `docs/guia-backend.md` | Indicaciones del profesor del 8 y 11-oct; límite de 32 KB de Codex |
+| 2026-10-11 | André · Claude Code | Repo solo de API con Maven en la raíz (D-15 reemplaza D-11); `X-Student-Id` (D-16 reemplaza D-04); tests H2 (D-14); D-03 pendiente; D-05 decidida; guía técnica movida a `docs/guia-backend.md` | Indicaciones del profesor del 8 y 11-oct; límite de 32 KB de Codex |
 | 2026-10-11 | André · Claude Code | B0 y B1 marcadas como entregadas en la tabla de estado; Fernando puede empezar B2 | PR #2 fusionado; B1 en el PR siguiente |
 | 2026-10-15 | André · Claude Code | Indicaciones del profesor del 15-oct en la sección 13: CQRS, varios contextos delimitados, Swagger y criterio de evaluación | Clase y conversación con el profesor del 15-oct |
 | 2026-10-15 | André · Claude Code | D-17: chat en tiempo real por WebSocket (STOMP) y su contrato en la guía, 8.6 | El diseño de `messaging` solo contemplaba REST; un chat debe entregar al instante |
@@ -498,4 +499,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-11-18 | André | D-18 (verificación de correo), D-19 (llamadas WebRTC), D-20 (despliegue en Contabo con K3s; reemplaza el hosting de D-09) y D-21 (aviso de match). `IamContextFacade` suma `isEmailVerified` e `isEmailVerificationRequired`; `ProfilesContextFacade` suma `firstNameOfStudent`; `Student` emite `StudentRegisteredEvent` | Requisitos del producto para el APF3 y despliegue del equipo |
 | 2026-11-19 | André | D-16 reemplazada por D-22 (JWT): login, filtro HTTP y autorización STOMP; páginas de prueba con inicio de sesión | PR #42 fusionado; `calls` y `notifications` sobre JWT |
 | 2026-11-29 | André | D-23 (PostHog), D-24 (preferencia de género) y D-25 (admiradores) | Medir el uso y filtrar Descubrir |
-| 2026-11-30 | André | D-26 | Correo retenido |
+| 2026-11-30 | André | D-26 y D-27 | Correo retenido; socializar |

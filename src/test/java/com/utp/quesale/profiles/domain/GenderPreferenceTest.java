@@ -51,4 +51,16 @@ class GenderPreferenceTest {
         assertTrue(heLikesWomen.isMutualMatchFor(openToAll));
         assertFalse(sheLikesWomen.isMutualMatchFor(heLikesWomen));
     }
+
+    @Test
+    @DisplayName("La prioridad sube si encaja con lo que busco y más si también encajo con lo que busca")
+    void preferenceRankOrdersWithoutExcluding() {
+        Profile heLikesWomen = profile(Gender.MALE, GenderPreference.FEMALE);
+
+        assertEquals(2, heLikesWomen.preferenceRankFor(profile(Gender.FEMALE, GenderPreference.MALE)));
+        assertEquals(1, heLikesWomen.preferenceRankFor(profile(Gender.FEMALE, GenderPreference.FEMALE)));
+        assertEquals(0, heLikesWomen.preferenceRankFor(profile(Gender.MALE, GenderPreference.EVERYONE)));
+        assertEquals(2, profile(Gender.OTHER, GenderPreference.EVERYONE)
+                .preferenceRankFor(profile(Gender.MALE, GenderPreference.EVERYONE)));
+    }
 }

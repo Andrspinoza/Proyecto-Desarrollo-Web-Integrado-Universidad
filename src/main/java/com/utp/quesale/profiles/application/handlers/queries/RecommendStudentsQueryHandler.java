@@ -70,15 +70,17 @@ public class RecommendStudentsQueryHandler {
 
         return students.findAll().stream()
                 .filter(candidate -> !candidate.getId().equals(viewerId))
-                .filter(candidate -> candidate.getUniversityId().equals(viewer.getUniversityId()))
                 .filter(candidate -> candidate.getProfile() != null
                         && candidate.getProfile().getVisibility() == Visibility.PUBLIC)
                 .filter(candidate -> !related.contains(candidate.getId()))
-                .filter(candidate -> mine.isMutualMatchFor(candidate.getProfile()))
                 .filter(candidate -> iam.isEmailVerified(candidate.getId()))
                 .filter(candidate -> !moderation.isBlocked(viewerId, candidate.getId()))
-                .map(candidate -> new Scored(candidate, AffinityCalculator.calculate(mine, candidate.getProfile())))
-                .sorted(Comparator.comparingInt((Scored item) -> item.score().percent()).reversed()
+                .map(candidate -> new Scored(candidate, AffinityCalculator.calculate(mine, candidate.getProfile()),
+                        mine.preferenceRankFor(candidate.getProfile()),
+                        candidate.getUniversityId().equals(viewer.getUniversityId())))
+                .sorted(Comparator.comparingInt(Scored::preferenceRank).reversed()
+                        .thenComparing(Comparator.comparingInt((Scored item) -> item.score().percent()).reversed())
+                        .thenComparing(Scored::sameUniversity, Comparator.reverseOrder())
                         .thenComparing(item -> item.student().getId()))
                 .limit(size)
                 .map(item -> toDto(item, interestNames, skillNames, today))
@@ -90,7 +92,8 @@ public class RecommendStudentsQueryHandler {
         Student student = item.student();
         Profile profile = student.getProfile();
         AffinityScore score = item.score();
-        return new RecommendationDto(student.getId(), student.getFullName().firstName(), student.getFullName().lastName(),
+        return new RecommendationDto(student.getId(), student.getUniversityId(), item.sameUniversity(),
+                student.getFullName().firstName(), student.getFullName().lastName(),
                 profile.ageOn(today), profile.getGender(), profile.getCareer().value(), profile.getCycle().value(),
                 profile.getCampus(), profile.getDescription(), score.percent(),
                 names(score.sharedInterestIds(), interestNames), names(score.sharedSkillIds(), skillNames),
@@ -102,6 +105,6 @@ public class RecommendStudentsQueryHandler {
         return ids.stream().map(catalog::get).filter(java.util.Objects::nonNull).sorted().toList();
     }
 
-    private record Scored(Student student, AffinityScore score) {
+    private record Scored(Student student, AffinityScore score, int preferenceRank, boolean sameUniversity) {
     }
 }

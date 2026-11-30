@@ -15,20 +15,20 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class DiscoverStudentsQueryHandlerTest {
-    @Test void limitsResultsToVerifiedUnblockedStudentsOfSameUniversity() {
+    @Test void limitsResultsToVerifiedUnblockedStudentsOfAnyUniversity() {
         var repository = mock(StudentRepository.class);
         var moderation = mock(ModerationContextFacade.class);
         var iam = mock(IamContextFacade.class);
         var viewer = student(1L, 1L, "Andres");
-        when(repository.findById(1L)).thenReturn(Optional.of(viewer));
+        when(repository.existsById(1L)).thenReturn(true);
         when(repository.findAll()).thenReturn(List.of(viewer, student(2L, 1L, "Maria"),
                 student(3L, 2L, "Maria"), student(4L, 1L, "Maria"), student(5L, 1L, "Maria")));
         when(iam.isEmailVerified(2L)).thenReturn(true);
+        when(iam.isEmailVerified(3L)).thenReturn(true);
         when(iam.isEmailVerified(5L)).thenReturn(true);
         when(moderation.isBlocked(1L, 5L)).thenReturn(true);
         var results = new DiscoverStudentsQueryHandler(repository, moderation, iam).handle(1L, "mArIa");
-        assertEquals(List.of(2L), results.stream().map(DiscoverStudentsQueryHandler.Result::id).toList());
-        verify(iam, never()).isEmailVerified(3L);
+        assertEquals(List.of(2L, 3L), results.stream().map(DiscoverStudentsQueryHandler.Result::id).toList());
     }
 
     private Student student(Long id, Long university, String name) {

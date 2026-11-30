@@ -18,6 +18,7 @@ Solo Fernando edita este archivo, en el último commit de cada PR.
 | Creación y consulta de Student | ✅ En main | PR #33 | Commands, queries, DTOs y assembler; creación con fachada de iam y consulta por ID con visibilidad mediante connections. Diecisiete pruebas unitarias nuevas |
 | Resources y endpoints de Student | ✅ En main | PR #33 | POST /api/v1/students y GET /api/v1/students/{id}; ocho pruebas HTTP con MockMvc. Sin Account ni JWT; GET usa X-Student-Id |
 | Guardar y consultar mi perfil | ✅ | #51 | `GET /students/me` y `PUT /students/me/profile`: carrera, ciclo, sede, género, fecha de nacimiento (se publica solo la edad), visibilidad, intereses y habilidades |
+| Descubrir abierto (D-27) | ✅ | #66 | Sugerencias y búsqueda de todas las universidades; `interestedIn` ordena (`Profile.preferenceRankFor`) en vez de excluir; cada sugerencia trae `universityId` y `sameUniversity` |
 | Nombre real al registrarse | ✅ | #65 | Al menos un nombre y un apellido, solo letras y apóstrofo, cada palabra con mayúscula inicial (`FullName.forNewStudent`); los estudiantes ya guardados no se revalidan |
 | Preferencia de género (D-24) | ✅ | #61 | `interestedIn` en `PUT /students/me/profile` (por defecto EVERYONE) y filtro mutuo en `GET /students/recommendations`; columna `interested_in` |
 | Sembrado de catálogos | ✅ | #51 | 25 intereses y 10 habilidades con `SEED_UNIVERSITIES=true` |

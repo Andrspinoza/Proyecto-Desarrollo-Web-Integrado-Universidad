@@ -26,12 +26,11 @@ public class DiscoverStudentsQueryHandler {
 
     public List<Result> handle(Long viewerId, String query) {
         if (viewerId == null || viewerId <= 0) throw new IllegalArgumentException("Student id must be positive");
-        var viewer = students.findById(viewerId).orElseThrow(() -> new StudentNotFoundException(viewerId));
+        if (!students.existsById(viewerId)) throw new StudentNotFoundException(viewerId);
         String term = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         if (term.length() > 100) throw new IllegalArgumentException("Search term is too long");
         return students.findAll().stream()
                 .filter(student -> !student.getId().equals(viewerId))
-                .filter(student -> student.getUniversityId().equals(viewer.getUniversityId()))
                 .filter(student -> (student.getFullName().firstName() + " " + student.getFullName().lastName()).toLowerCase(Locale.ROOT).contains(term))
                 .filter(student -> iam.isEmailVerified(student.getId()))
                 .filter(student -> !moderation.isBlocked(viewerId, student.getId()))
