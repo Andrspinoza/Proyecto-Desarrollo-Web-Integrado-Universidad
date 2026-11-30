@@ -9,10 +9,11 @@ import com.utp.quesale.iam.application.handlers.queries.GetEmailVerificationStat
 import com.utp.quesale.iam.application.queries.GetEmailVerificationStatusQuery;
 import com.utp.quesale.iam.domain.exceptions.EmailAlreadyVerifiedException;
 import com.utp.quesale.iam.domain.exceptions.EmailVerificationNotFoundException;
-import com.utp.quesale.iam.domain.exceptions.InvalidVerificationTokenException;
+import com.utp.quesale.iam.domain.exceptions.InvalidVerificationCodeException;
 import com.utp.quesale.iam.domain.exceptions.ResendTooSoonException;
+import com.utp.quesale.iam.domain.exceptions.TooManyVerificationAttemptsException;
 import com.utp.quesale.iam.domain.exceptions.VerificationTokenExpiredException;
-import com.utp.quesale.iam.domain.valueobjects.VerificationToken;
+import com.utp.quesale.iam.domain.valueobjects.VerificationCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class EmailVerificationCommandHandlerTest {
 
     private static final Instant NOW = Instant.parse("2026-11-18T12:00:00Z");
-    private static final String BASE_URL = "https://quesale.example";
+    private static final String EMAIL = "camila@utp.edu.pe";
 
     private InMemoryEmailVerificationRepository repository;
     private RecordingVerificationEmailSender sender;
@@ -40,33 +41,36 @@ class EmailVerificationCommandHandlerTest {
     }
 
     private EmailVerificationCommandHandler handlerAt(Instant instant) {
-        return new EmailVerificationCommandHandler(repository, sender, Clock.fixed(instant, ZoneOffset.UTC),
-                BASE_URL + "/", 24, 60);
+        return new EmailVerificationCommandHandler(repository, sender, Clock.fixed(instant, ZoneOffset.UTC), 15, 60);
     }
 
     private void issueFor(Long studentId) {
         handler.handle(new IssueEmailVerificationCommand(studentId, "Camila@UTP.edu.pe", "Camila"));
     }
 
-    @Test
-    @DisplayName("Emitir guarda el hash del token y envía el enlace con el token en claro")
-    void issueStoresHashAndSendsLink() {
-        issueFor(1L);
-
-        RecordingVerificationEmailSender.Sent sent = sender.last();
-        assertEquals("camila@utp.edu.pe", sent.toEmail());
-        assertEquals("Camila", sent.recipientName());
-        assertTrue(sent.link().startsWith(BASE_URL + "/verificar?token="));
-        assertTrue(repository.findByTokenHash(VerificationToken.hashOf(sent.token())).isPresent());
-        assertTrue(repository.findByTokenHash(sent.token()).isEmpty());
+    private String wrongCode() {
+        return sender.last().code().equals("000000") ? "111111" : "000000";
     }
 
     @Test
-    @DisplayName("Confirmar con el token correcto deja el correo verificado")
+    @DisplayName("Emitir guarda el hash del código y envía el código de 6 dígitos sin enlaces")
+    void issueStoresHashAndSendsCode() {
+        issueFor(1L);
+
+        RecordingVerificationEmailSender.Sent sent = sender.last();
+        assertEquals(EMAIL, sent.toEmail());
+        assertEquals("Camila", sent.recipientName());
+        assertTrue(sent.code().matches("\\d{6}"));
+        assertTrue(repository.findByTokenHash(VerificationCode.hashOf(EMAIL, sent.code())).isPresent());
+        assertEquals(NOW.plusSeconds(15 * 60), repository.findLatestByStudentId(1L).orElseThrow().getExpiresAt());
+    }
+
+    @Test
+    @DisplayName("Confirmar con el correo y el código correctos deja el correo verificado")
     void confirmMarksAsVerified() {
         issueFor(1L);
 
-        EmailVerificationStatusDto status = handler.handle(new ConfirmEmailVerificationCommand(sender.last().token()));
+        EmailVerificationStatusDto status = handler.handle(new ConfirmEmailVerificationCommand("Camila@UTP.edu.pe", sender.last().code()));
 
         assertTrue(status.verified());
         assertEquals(1L, status.studentId());
@@ -75,40 +79,83 @@ class EmailVerificationCommandHandlerTest {
     }
 
     @Test
-    @DisplayName("Confirmar dos veces con el mismo token no falla")
+    @DisplayName("Confirmar dos veces con el mismo código no falla")
     void confirmIsIdempotent() {
         issueFor(1L);
-        String token = sender.last().token();
+        String code = sender.last().code();
 
-        handler.handle(new ConfirmEmailVerificationCommand(token));
-        EmailVerificationStatusDto again = handler.handle(new ConfirmEmailVerificationCommand(token));
+        handler.handle(new ConfirmEmailVerificationCommand(EMAIL, code));
+        EmailVerificationStatusDto again = handler.handle(new ConfirmEmailVerificationCommand(EMAIL, code));
 
         assertTrue(again.verified());
     }
 
     @Test
-    @DisplayName("Un token desconocido no se encuentra")
-    void unknownTokenIsRejected() {
-        assertThrows(InvalidVerificationTokenException.class,
-                () -> handler.handle(new ConfirmEmailVerificationCommand("token-inventado")));
-    }
-
-    @Test
-    @DisplayName("Un token en blanco es una petición inválida")
-    void blankTokenIsRejected() {
-        assertThrows(IllegalArgumentException.class,
-                () -> handler.handle(new ConfirmEmailVerificationCommand(" ")));
-    }
-
-    @Test
-    @DisplayName("Un token vencido no confirma y el correo sigue sin verificar")
-    void expiredTokenIsRejected() {
+    @DisplayName("Un código incorrecto se rechaza y el intento queda guardado")
+    void wrongCodeIsRejectedAndCounted() {
         issueFor(1L);
-        String token = sender.last().token();
+
+        assertThrows(InvalidVerificationCodeException.class,
+                () -> handler.handle(new ConfirmEmailVerificationCommand(EMAIL, wrongCode())));
+
+        assertEquals(1, repository.findLatestByStudentId(1L).orElseThrow().getFailedAttempts());
+        assertTrue(repository.findVerifiedByStudentId(1L).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Después de 5 códigos incorrectos hay que pedir uno nuevo")
+    void fiveWrongCodesLockIt() {
+        issueFor(1L);
+        String code = sender.last().code();
+        for (int i = 0; i < 5; i++)
+            assertThrows(InvalidVerificationCodeException.class,
+                    () -> handler.handle(new ConfirmEmailVerificationCommand(EMAIL, wrongCode())));
+
+        assertThrows(TooManyVerificationAttemptsException.class,
+                () -> handler.handle(new ConfirmEmailVerificationCommand(EMAIL, code)));
+
+        handlerAt(NOW.plusSeconds(61)).handle(new ResendEmailVerificationCommand(1L));
+        assertTrue(handlerAt(NOW.plusSeconds(62))
+                .handle(new ConfirmEmailVerificationCommand(EMAIL, sender.last().code())).verified());
+    }
+
+    @Test
+    @DisplayName("Un correo sin código emitido se rechaza igual que un código incorrecto")
+    void unknownEmailIsRejected() {
+        assertThrows(InvalidVerificationCodeException.class,
+                () -> handler.handle(new ConfirmEmailVerificationCommand("nadie@utp.edu.pe", "123456")));
+    }
+
+    @Test
+    @DisplayName("Un código que no tiene 6 dígitos es una petición inválida")
+    void malformedCodeIsRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> handler.handle(new ConfirmEmailVerificationCommand(EMAIL, "12a")));
+    }
+
+    @Test
+    @DisplayName("Un código vencido a los 15 minutos no confirma")
+    void expiredCodeIsRejected() {
+        issueFor(1L);
+        String code = sender.last().code();
 
         assertThrows(VerificationTokenExpiredException.class,
-                () -> handlerAt(NOW.plusSeconds(25 * 3600)).handle(new ConfirmEmailVerificationCommand(token)));
+                () -> handlerAt(NOW.plusSeconds(15 * 60)).handle(new ConfirmEmailVerificationCommand(EMAIL, code)));
         assertTrue(repository.findVerifiedByStudentId(1L).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Solo vale el último código emitido")
+    void onlyTheLatestCodeWorks() {
+        issueFor(1L);
+        String first = sender.last().code();
+        handlerAt(NOW.plusSeconds(61)).handle(new ResendEmailVerificationCommand(1L));
+        String second = sender.last().code();
+
+        if (!first.equals(second))
+            assertThrows(InvalidVerificationCodeException.class,
+                    () -> handlerAt(NOW.plusSeconds(62)).handle(new ConfirmEmailVerificationCommand(EMAIL, first)));
+        assertTrue(handlerAt(NOW.plusSeconds(63)).handle(new ConfirmEmailVerificationCommand(EMAIL, second)).verified());
     }
 
     @Test
@@ -122,16 +169,14 @@ class EmailVerificationCommandHandlerTest {
     }
 
     @Test
-    @DisplayName("Reenviar después del tiempo de espera emite un token nuevo")
-    void resendAfterCooldownIssuesNewToken() {
+    @DisplayName("Reenviar después del tiempo de espera emite otro código")
+    void resendAfterCooldownIssuesNewCode() {
         issueFor(1L);
-        String first = sender.last().token();
 
         handlerAt(NOW.plusSeconds(61)).handle(new ResendEmailVerificationCommand(1L));
 
         assertEquals(2, sender.sent().size());
-        assertNotEquals(first, sender.last().token());
-        assertEquals("camila@utp.edu.pe", sender.last().toEmail());
+        assertEquals(EMAIL, sender.last().toEmail());
         assertEquals("camila", sender.last().recipientName());
         assertEquals(2, repository.size());
     }
@@ -140,7 +185,7 @@ class EmailVerificationCommandHandlerTest {
     @DisplayName("Reenviar a un correo ya verificado se rechaza")
     void resendWhenAlreadyVerifiedIsRejected() {
         issueFor(1L);
-        handler.handle(new ConfirmEmailVerificationCommand(sender.last().token()));
+        handler.handle(new ConfirmEmailVerificationCommand(EMAIL, sender.last().code()));
 
         assertThrows(EmailAlreadyVerifiedException.class,
                 () -> handlerAt(NOW.plusSeconds(120)).handle(new ResendEmailVerificationCommand(1L)));
@@ -161,7 +206,7 @@ class EmailVerificationCommandHandlerTest {
 
         assertFalse(query.handle(new GetEmailVerificationStatusQuery(1L)).verified());
 
-        handler.handle(new ConfirmEmailVerificationCommand(sender.last().token()));
+        handler.handle(new ConfirmEmailVerificationCommand(EMAIL, sender.last().code()));
 
         EmailVerificationStatusDto status = query.handle(new GetEmailVerificationStatusQuery(1L));
         assertTrue(status.verified());

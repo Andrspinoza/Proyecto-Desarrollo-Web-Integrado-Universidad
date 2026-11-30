@@ -7,17 +7,14 @@ import java.util.List;
 
 public class RecordingVerificationEmailSender implements VerificationEmailSender {
 
-    public record Sent(String toEmail, String recipientName, String link) {
-        public String token() {
-            return link.substring(link.indexOf("token=") + "token=".length());
-        }
+    public record Sent(String toEmail, String recipientName, String code) {
     }
 
     private final List<Sent> sent = new ArrayList<>();
 
     @Override
-    public void send(String toEmail, String recipientName, String verificationLink) {
-        sent.add(new Sent(toEmail, recipientName, verificationLink));
+    public void send(String toEmail, String recipientName, String verificationCode) {
+        sent.add(new Sent(toEmail, recipientName, verificationCode));
     }
 
     public List<Sent> sent() {

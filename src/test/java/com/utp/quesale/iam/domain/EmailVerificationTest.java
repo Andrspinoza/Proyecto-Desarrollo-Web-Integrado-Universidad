@@ -1,8 +1,10 @@
 package com.utp.quesale.iam.domain;
 
 import com.utp.quesale.iam.domain.aggregates.EmailVerification;
+import com.utp.quesale.iam.domain.exceptions.InvalidVerificationCodeException;
+import com.utp.quesale.iam.domain.exceptions.TooManyVerificationAttemptsException;
 import com.utp.quesale.iam.domain.exceptions.VerificationTokenExpiredException;
-import com.utp.quesale.iam.domain.valueobjects.VerificationToken;
+import com.utp.quesale.iam.domain.valueobjects.VerificationCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +38,7 @@ class EmailVerificationTest {
     void confirmBeforeExpiry() {
         EmailVerification verification = issue();
 
-        verification.confirm(NOW.plusSeconds(60));
+        verification.confirm("hash", NOW.plusSeconds(60));
 
         assertTrue(verification.isVerified());
         assertEquals(NOW.plusSeconds(60), verification.getVerifiedAt());
@@ -48,7 +50,7 @@ class EmailVerificationTest {
         EmailVerification verification = issue();
 
         assertThrows(VerificationTokenExpiredException.class,
-                () -> verification.confirm(NOW.plus(Duration.ofHours(24))));
+                () -> verification.confirm("hash", NOW.plus(Duration.ofHours(24))));
         assertFalse(verification.isVerified());
         assertTrue(verification.isExpired(NOW.plus(Duration.ofHours(24))));
         assertFalse(verification.isExpired(NOW.plusSeconds(1)));
@@ -58,9 +60,9 @@ class EmailVerificationTest {
     @DisplayName("Confirmar de nuevo conserva la fecha original")
     void confirmTwiceKeepsFirstDate() {
         EmailVerification verification = issue();
-        verification.confirm(NOW.plusSeconds(10));
+        verification.confirm("hash", NOW.plusSeconds(10));
 
-        verification.confirm(NOW.plus(Duration.ofDays(3)));
+        verification.confirm("hash", NOW.plus(Duration.ofDays(3)));
 
         assertEquals(NOW.plusSeconds(10), verification.getVerifiedAt());
     }
@@ -85,18 +87,41 @@ class EmailVerificationTest {
     }
 
     @Test
-    @DisplayName("El token generado es único y su hash es estable")
-    void tokenIsRandomAndHashIsStable() {
-        VerificationToken first = VerificationToken.generate();
-        VerificationToken second = VerificationToken.generate();
+    @DisplayName("Un código incorrecto suma un intento y no verifica")
+    void wrongCodeCountsAnAttempt() {
+        EmailVerification verification = issue();
 
-        assertNotEquals(first.raw(), second.raw());
-        assertEquals(43, first.raw().length());
-        assertEquals(64, first.hash().length());
-        assertEquals(first.hash(), VerificationToken.hashOf(first.raw()));
-        assertEquals(first.hash(), VerificationToken.hashOf("  " + first.raw() + " "));
-        assertNotEquals(first.raw(), first.hash());
-        assertThrows(IllegalArgumentException.class, () -> VerificationToken.hashOf(null));
-        assertThrows(IllegalArgumentException.class, () -> VerificationToken.hashOf(" "));
+        InvalidVerificationCodeException ex = assertThrows(InvalidVerificationCodeException.class,
+                () -> verification.confirm("otro", NOW.plusSeconds(5)));
+
+        assertFalse(verification.isVerified());
+        assertEquals(1, verification.getFailedAttempts());
+        assertTrue(ex.getMessage().contains("4"));
+    }
+
+    @Test
+    @DisplayName("Tras 5 intentos fallidos ni el código correcto sirve")
+    void fiveFailuresLockTheCode() {
+        EmailVerification verification = issue();
+        for (int i = 0; i < EmailVerification.MAX_ATTEMPTS; i++)
+            assertThrows(InvalidVerificationCodeException.class, () -> verification.confirm("otro", NOW.plusSeconds(5)));
+
+        assertTrue(verification.isLocked());
+        assertThrows(TooManyVerificationAttemptsException.class, () -> verification.confirm("hash", NOW.plusSeconds(6)));
+        assertFalse(verification.isVerified());
+    }
+
+    @Test
+    @DisplayName("El código tiene 6 dígitos y su hash depende del correo")
+    void codeHasSixDigitsAndHashDependsOnEmail() {
+        VerificationCode code = VerificationCode.generate("camila@utp.edu.pe");
+
+        assertTrue(code.raw().matches("[0-9]{6}"));
+        assertEquals(64, code.hash().length());
+        assertEquals(code.hash(), VerificationCode.hashOf(" Camila@UTP.edu.pe ", " " + code.raw() + " "));
+        assertNotEquals(code.hash(), VerificationCode.hashOf("otra@utp.edu.pe", code.raw()));
+        assertThrows(IllegalArgumentException.class, () -> VerificationCode.hashOf("camila@utp.edu.pe", "12345"));
+        assertThrows(IllegalArgumentException.class, () -> VerificationCode.hashOf("camila@utp.edu.pe", "abcdef"));
+        assertThrows(IllegalArgumentException.class, () -> VerificationCode.hashOf(" ", "123456"));
     }
 }

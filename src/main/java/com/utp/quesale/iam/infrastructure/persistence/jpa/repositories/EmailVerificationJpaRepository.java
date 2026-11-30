@@ -12,4 +12,6 @@ public interface EmailVerificationJpaRepository extends JpaRepository<EmailVerif
     Optional<EmailVerificationJpaEntity> findFirstByStudent_IdOrderByCreatedAtDescIdDesc(Long studentId);
 
     Optional<EmailVerificationJpaEntity> findFirstByStudent_IdAndVerifiedAtIsNotNull(Long studentId);
+
+    Optional<EmailVerificationJpaEntity> findFirstByEmailOrderByCreatedAtDescIdDesc(String email);
 }

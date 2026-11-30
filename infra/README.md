@@ -81,9 +81,9 @@ Para ver la imagen y las VPS de tu cuenta sin desplegar: `bash infra/scripts/con
 
 ## Verificación de correo
 
-- Al crear un estudiante la API emite un token, guarda solo su hash y envía `APP_PUBLIC_URL/verificar?token=...`. Vence a las 24 horas. La cuenta se confirma solo cuando el estudiante pulsa el botón de esa página (`POST /api/v1/email-verifications/confirm`), así los escáneres de enlaces del correo no la verifican por su cuenta.
+- Al crear un estudiante la API envía un código de 6 dígitos, sin enlaces, y guarda solo su hash. Vence a los 15 minutos y admite 5 intentos. El estudiante lo escribe en la web (`POST /api/v1/email-verifications/confirm` con `email` y `code`). Sin enlaces, el filtro de Microsoft 365 no retiene el correo ni verifica la cuenta por su cuenta (D-26).
 - En producción `EMAIL_VERIFICATION_REQUIRED=true`: sin verificar, 403 en conexiones, meetups, comunidades, mensajes, reportes, bloqueos y llamadas.
-- Sin SMTP configurado (desarrollo) el enlace se escribe en el log.
+- Sin SMTP configurado (desarrollo) el código se escribe en el log.
 
 ## Llamadas
 

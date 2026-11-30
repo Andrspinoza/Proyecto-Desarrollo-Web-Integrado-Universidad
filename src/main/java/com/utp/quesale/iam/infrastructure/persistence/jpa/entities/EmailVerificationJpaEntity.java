@@ -39,4 +39,7 @@ public class EmailVerificationJpaEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Column(name = "failed_attempts")
+    private Integer failedAttempts;
 }

@@ -19,8 +19,9 @@ Solo André edita este archivo, en el último commit de cada PR.
 | Autenticación JWT | ✅ | #42 | Registro con BCrypt, `login`, filtro HTTP y autorización STOMP (D-22) |
 | Límite de intentos de autenticación | ✅ | #45 | 30 solicitudes cada 5 min por dirección y 8 fallos por correo en 15 min (429) |
 | Olvidé mi contraseña | ✅ | #50 | `POST /auth/forgot-password` (202 exista o no la cuenta) y `POST /auth/reset-password`; token de un solo uso, solo se guarda su hash, vence en 1 h; el enlace apunta a `/restablecer` de la web app |
+| Verificación con código de 6 dígitos | ✅ | #64 | El correo trae un código, sin enlaces; vence en 15 min, 5 intentos y solo vale el último; `confirm` recibe `email` y `code` y tiene límite por dirección (D-26) |
 | Catálogo de universidades | ✅ | #49 | UTP, UPC, UTEC, Ulima, USIL, UPN y PUCP, un dominio de correo por universidad; sembrado con `SEED_UNIVERSITIES=true` |
 
 **Siguiente paso:** pruebas de punta a punta del registro con correo real (Brevo) y límites con varias réplicas si se escala la API (hoy el contador vive en memoria)
 
-**Última actualización:** 2026-11-19 · André
+**Última actualización:** 2026-11-30 · André

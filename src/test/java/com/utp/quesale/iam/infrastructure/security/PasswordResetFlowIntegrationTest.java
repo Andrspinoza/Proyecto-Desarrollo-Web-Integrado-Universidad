@@ -38,10 +38,9 @@ class PasswordResetFlowIntegrationTest {
         String registration = "{\"universityId\":" + university.getId()
                 + ",\"email\":\"ana@reset.edu\",\"password\":\"Vieja-clave-1\",\"firstName\":\"Ana\",\"lastName\":\"Perez\"}";
         mvc.perform(post("/api/v1/auth/register").contentType("application/json").content(registration)).andExpect(status().isCreated());
-        var verificationLink = ArgumentCaptor.forClass(String.class);
-        verify(verificationSender, timeout(3000)).send(anyString(), anyString(), verificationLink.capture());
-        String verificationToken = verificationLink.getValue().substring(verificationLink.getValue().indexOf("token=") + 6);
-        mvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"token\":\"" + verificationToken + "\"}")).andExpect(status().isOk());
+        var verificationCode = ArgumentCaptor.forClass(String.class);
+        verify(verificationSender, timeout(3000)).send(anyString(), anyString(), verificationCode.capture());
+        mvc.perform(post("/api/v1/email-verifications/confirm").contentType("application/json").content("{\"email\":\"ana@reset.edu\",\"code\":\"" + verificationCode.getValue() + "\"}")).andExpect(status().isOk());
 
         mvc.perform(post("/api/v1/auth/forgot-password").contentType("application/json").content("{\"email\":\"nadie@reset.edu\"}"))
                 .andExpect(status().isAccepted());

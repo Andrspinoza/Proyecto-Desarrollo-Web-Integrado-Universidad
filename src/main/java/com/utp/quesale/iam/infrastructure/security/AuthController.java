@@ -50,7 +50,7 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede registrar esta cuenta");
         var student = students.handle(new CreateStudentCommand(body.universityId(), email, body.firstName(), body.lastName()));
         accounts.save(new AccountEntity(email, passwords.encode(body.password()), student.id()));
-        return new RegistrationResponse(student.id(), "Revisa tu correo institucional para verificar tu cuenta");
+        return new RegistrationResponse(student.id(), "Te enviamos un código de 6 dígitos a tu correo institucional");
     }
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody Login body) {

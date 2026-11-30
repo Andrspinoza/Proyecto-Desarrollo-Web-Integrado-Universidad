@@ -17,9 +17,9 @@ async function llamar(metodo, ruta, cuerpo, token) {
 }
 
 function tokenDeVerificacion(correo) {
-  const lineas = readFileSync(LOG, 'utf8').split('\n').filter((l) => l.includes(correo) && l.includes('confirm?token='));
+  const lineas = readFileSync(LOG, 'utf8').split('\n').filter((l) => l.includes(correo) && l.includes('Código de verificación'));
   const ultima = lineas[lineas.length - 1] ?? '';
-  return ultima.slice(ultima.indexOf('token=') + 6).trim();
+  return ultima.trim().split(' ').pop();
 }
 
 const personas = [
@@ -38,8 +38,8 @@ for (const p of personas) {
   let r = await llamar('POST', '/auth/register', { universityId: 1, email: correo, password: CLAVE, firstName: p.n, lastName: p.a });
   console.log('registro', correo, r.estado);
   await new Promise((x) => setTimeout(x, 700));
-  const token = tokenDeVerificacion(correo);
-  const c = await fetch(`${API}/email-verifications/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+  const code = tokenDeVerificacion(correo);
+  const c = await fetch(`${API}/email-verifications/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: correo, code }) });
   console.log('verificación', c.status);
   r = await llamar('POST', '/auth/login', { email: correo, password: CLAVE });
   const sesion = r.datos;

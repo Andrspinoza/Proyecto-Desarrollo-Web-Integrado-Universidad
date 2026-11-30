@@ -17,4 +17,4 @@ Crear cuatro estudiantes de ejemplo con perfil (la clave de prueba está en el s
 BACKEND_LOG=backend-dev.log node scripts/dev/sembrar-estudiantes.mjs
 ```
 
-El script confirma los correos leyendo el enlace de verificación del log, porque sin SMTP el enlace se escribe ahí.
+El script confirma los correos leyendo el código de verificación del log, porque sin SMTP el código se escribe ahí.
