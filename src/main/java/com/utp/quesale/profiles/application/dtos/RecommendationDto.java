@@ -8,5 +8,6 @@ public record RecommendationDto(Long id, Long universityId, boolean sameUniversi
                                 String career, int cycle, String campus, String description,
                                 int affinityPercent, List<String> sharedInterests, List<String> sharedSkills,
                                 boolean sameCareer, boolean sameCampus, int cycleDifference,
+                                String relatedCareerArea, String campusProximity,
                                 List<String> interests) {
 }

@@ -32,11 +32,12 @@ public class StudentRecommendationsController {
                                          String career, int cycle, String campus, String description,
                                          int affinityPercent, List<String> sharedInterests, List<String> sharedSkills,
                                          boolean sameCareer, boolean sameCampus, int cycleDifference,
+                                         String relatedCareerArea, String campusProximity,
                                          List<String> interests, String photoUrl) {}
 
     @GetMapping
     @Operation(summary = "Estudiantes de todas las universidades con quienes más afinidad tengo",
-            description = "Primero salen quienes encajan con mi preferencia de género (antes si también encaja la suya conmigo); dentro de cada grupo, la afinidad (0 a 100) ordena las sugerencias y, a igual afinidad, va primero mi universidad. Afinidad: 8 puntos por interés en común (hasta 5), 2 por habilidad en común (hasta 5), 25 por la misma carrera, hasta 15 por ciclo cercano y 10 por la misma sede. "
+            description = "Primero salen quienes encajan con mi preferencia de género (antes si también encaja la suya conmigo); dentro de cada grupo, la afinidad (0 a 100) ordena las sugerencias y, a igual afinidad, va primero mi universidad. Afinidad: 8 puntos por interés en común (hasta 5), 2 por habilidad en común (hasta 5), 25 por la misma carrera o 15 por una carrera de la misma área (salud, tecnología, ingeniería, negocios, derecho y sociales, diseño y comunicación), hasta 15 por ciclo cercano, y 10 por la misma sede, 7 por una sede de la misma zona (por ejemplo Lima Norte) o 3 por la misma ciudad. "
                     + "No es un match: solo una solicitud de conexión aceptada lo es. Excluye a quien ya está conectado, tiene solicitud pendiente, está bloqueado, no verificó su correo o tiene el perfil privado.")
     public List<RecommendationResource> recommendations(@RequestHeader(RequestHeaders.STUDENT_ID) Long viewerId,
                                                         @RequestParam(defaultValue = "20") int limit) {
@@ -45,7 +46,7 @@ public class StudentRecommendationsController {
         return result.stream().map(item -> new RecommendationResource(item.id(), item.universityId(), item.sameUniversity(), item.firstName(), item.lastName(),
                 item.age(), item.gender(), item.career(), item.cycle(), item.campus(), item.description(),
                 item.affinityPercent(), item.sharedInterests(), item.sharedSkills(), item.sameCareer(),
-                item.sameCampus(), item.cycleDifference(), item.interests(),
+                item.sameCampus(), item.cycleDifference(), item.relatedCareerArea(), item.campusProximity(), item.interests(),
                 keys.containsKey(item.id()) ? StudentPhotosController.PHOTO_PATH + keys.get(item.id()) : null)).toList();
     }
 }
