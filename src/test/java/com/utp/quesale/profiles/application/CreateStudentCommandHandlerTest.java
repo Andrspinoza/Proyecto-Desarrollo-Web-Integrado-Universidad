@@ -84,6 +84,8 @@ class CreateStudentCommandHandlerTest {
         assertThrows(IllegalArgumentException.class,
                 () -> handler.handle(new CreateStudentCommand(1L, "ana@utp.edu.pe", " ", "Perez")));
         assertThrows(IllegalArgumentException.class,
+                () -> handler.handle(new CreateStudentCommand(1L, "ana@utp.edu.pe", "ana", "PEREZ")));
+        assertThrows(IllegalArgumentException.class,
                 () -> handler.handle(new CreateStudentCommand(null, "ana@utp.edu.pe", "Ana", "Perez")));
 
         verifyNoInteractions(repository, iam, events);
