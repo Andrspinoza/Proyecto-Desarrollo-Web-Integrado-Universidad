@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/subscriptions")
-@Tag(name = "Subscriptions", description = "Plan del estudiante. La suscripción es simulada: no hay pagos reales")
+@Tag(name = "Subscriptions", description = "Plan del estudiante. Con Culqi configurado, los planes de pago se activan pagando en /subscriptions/payments")
 public class SubscriptionsController {
     private final SubscriptionCommandHandler commandHandler;
     private final GetMySubscriptionQueryHandler queryHandler;
@@ -35,8 +35,8 @@ public class SubscriptionsController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Suscribirse a un plan de pago (simulado, 30 días)",
-            description = "Con una suscripción activa responde 409. FREE no es un plan al que suscribirse (400).")
+    @Operation(summary = "Activar un plan sin pago (solo cuando Culqi no está configurado, para pruebas locales)",
+            description = "Con Culqi configurado responde 409 y hay que pagar en /subscriptions/payments. Con una suscripción activa responde 409. FREE no es un plan al que suscribirse (400).")
     public SubscriptionResource subscribe(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId,
                                           @Valid @RequestBody SubscribeResource resource) {
         return SubscriptionResourceAssembler.toResourceFromDto(
