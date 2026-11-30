@@ -16,7 +16,8 @@ public class EmailVerificationPersistenceMapper {
                 entity.getTokenHash(),
                 entity.getExpiresAt(),
                 entity.getVerifiedAt(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getFailedAttempts() == null ? 0 : entity.getFailedAttempts()
         );
     }
 
@@ -29,6 +30,7 @@ public class EmailVerificationPersistenceMapper {
         entity.setExpiresAt(verification.getExpiresAt());
         entity.setVerifiedAt(verification.getVerifiedAt());
         entity.setCreatedAt(verification.getCreatedAt());
+        entity.setFailedAttempts(verification.getFailedAttempts());
         return entity;
     }
 }

@@ -8,6 +8,7 @@ import com.utp.quesale.profiles.infrastructure.persistence.jpa.entities.StudentJ
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 
+import java.util.Locale;
 import java.util.Optional;
 
 @Repository
@@ -38,6 +39,12 @@ public class EmailVerificationRepositoryAdapter implements EmailVerificationRepo
     @Override
     public Optional<EmailVerification> findLatestByStudentId(Long studentId) {
         return repository.findFirstByStudent_IdOrderByCreatedAtDescIdDesc(studentId).map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<EmailVerification> findLatestByEmail(String email) {
+        return repository.findFirstByEmailOrderByCreatedAtDescIdDesc(email.trim().toLowerCase(Locale.ROOT))
+                .map(mapper::toDomain);
     }
 
     @Override

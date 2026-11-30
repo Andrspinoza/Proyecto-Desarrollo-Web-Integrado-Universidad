@@ -21,7 +21,7 @@ class StudentRegisteredEventHandlerTest {
     private EmailVerificationCommandHandler commandHandler(InMemoryEmailVerificationRepository repository,
                                                            VerificationEmailSender sender) {
         return new EmailVerificationCommandHandler(repository, sender, Clock.fixed(NOW, ZoneOffset.UTC),
-                "https://quesale.example", 24, 60);
+                15, 60);
     }
 
     @Test
@@ -43,7 +43,7 @@ class StudentRegisteredEventHandlerTest {
     @DisplayName("Si el correo no se puede enviar, el registro no se rompe")
     void deliveryFailureDoesNotPropagate() {
         InMemoryEmailVerificationRepository repository = new InMemoryEmailVerificationRepository();
-        VerificationEmailSender failing = (to, name, link) -> {
+        VerificationEmailSender failing = (to, name, code) -> {
             throw new VerificationEmailDeliveryException();
         };
         StudentRegisteredEventHandler handler = new StudentRegisteredEventHandler(commandHandler(repository, failing));

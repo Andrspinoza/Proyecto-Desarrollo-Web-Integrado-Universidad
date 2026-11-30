@@ -12,5 +12,7 @@ public interface EmailVerificationRepository {
 
     Optional<EmailVerification> findLatestByStudentId(Long studentId);
 
+    Optional<EmailVerification> findLatestByEmail(String email);
+
     Optional<EmailVerification> findVerifiedByStudentId(Long studentId);
 }

@@ -76,7 +76,7 @@ class EmailVerificationRepositoryAdapterTest {
     @DisplayName("Confirmar y guardar de nuevo actualiza la misma fila")
     void confirmingUpdatesTheSameRow() {
         EmailVerification saved = repository.save(issue("hash-1", NOW));
-        saved.confirm(NOW.plusSeconds(30));
+        saved.confirm("hash-1", NOW.plusSeconds(30));
         EmailVerification updated = repository.save(saved);
         entityManager.flush();
         entityManager.clear();
@@ -97,6 +97,20 @@ class EmailVerificationRepositoryAdapterTest {
 
         assertEquals("hash-2", repository.findLatestByStudentId(studentId).orElseThrow().getTokenHash());
         assertTrue(repository.findLatestByStudentId(studentId + 100).isEmpty());
+        assertEquals("hash-2", repository.findLatestByEmail(" Camila@UTP.edu.pe ").orElseThrow().getTokenHash());
+        assertTrue(repository.findLatestByEmail("otra@utp.edu.pe").isEmpty());
+    }
+
+    @Test
+    @DisplayName("Los intentos fallidos se guardan")
+    void failedAttemptsArePersisted() {
+        EmailVerification saved = repository.save(issue("hash-1", NOW));
+        assertThrows(RuntimeException.class, () -> saved.confirm("otro", NOW.plusSeconds(5)));
+        repository.save(saved);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(1, repository.findLatestByStudentId(studentId).orElseThrow().getFailedAttempts());
     }
 
     @Test

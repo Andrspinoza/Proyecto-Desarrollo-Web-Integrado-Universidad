@@ -29,15 +29,15 @@ public class EmailVerificationsController {
     }
 
     @PostMapping("/confirm")
-    @Operation(summary = "Confirmar el correo con el token recibido por email",
-            description = "Es POST para que abrir el enlace del correo no verifique la cuenta: solo el botón de la página lo hace.")
+    @Operation(summary = "Confirmar el correo con el código de 6 dígitos recibido por email",
+            description = "El correo no trae enlaces: el estudiante escribe el código. Hay 5 intentos por código y vence a los 15 minutos.")
     public EmailVerificationStatusResource confirm(@Valid @RequestBody ConfirmEmailVerificationResource body) {
         return EmailVerificationResourceAssembler.toResourceFromDto(
-                commandHandler.handle(new ConfirmEmailVerificationCommand(body.token())));
+                commandHandler.handle(new ConfirmEmailVerificationCommand(body.email(), body.code())));
     }
 
     @PostMapping("/resend")
-    @Operation(summary = "Reenviar el correo de verificación")
+    @Operation(summary = "Reenviar el código de verificación")
     public ResponseEntity<Void> resend(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId) {
         commandHandler.handle(new ResendEmailVerificationCommand(studentId));
         return ResponseEntity.accepted().build();

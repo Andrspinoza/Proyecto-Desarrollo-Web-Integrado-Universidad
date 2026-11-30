@@ -8,11 +8,11 @@ import com.utp.quesale.iam.application.dtos.EmailVerificationStatusDto;
 import com.utp.quesale.iam.domain.aggregates.EmailVerification;
 import com.utp.quesale.iam.domain.exceptions.EmailAlreadyVerifiedException;
 import com.utp.quesale.iam.domain.exceptions.EmailVerificationNotFoundException;
-import com.utp.quesale.iam.domain.exceptions.InvalidVerificationTokenException;
+import com.utp.quesale.iam.domain.exceptions.InvalidVerificationCodeException;
 import com.utp.quesale.iam.domain.exceptions.ResendTooSoonException;
 import com.utp.quesale.iam.domain.repositories.EmailVerificationRepository;
 import com.utp.quesale.iam.domain.services.VerificationEmailSender;
-import com.utp.quesale.iam.domain.valueobjects.VerificationToken;
+import com.utp.quesale.iam.domain.valueobjects.VerificationCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,26 +25,21 @@ import java.time.Instant;
 @Service
 public class EmailVerificationCommandHandler {
 
-    static final String CONFIRM_PATH = "/verificar?token=";
-
     private final EmailVerificationRepository repository;
     private final VerificationEmailSender sender;
     private final Clock clock;
-    private final String baseUrl;
     private final Duration ttl;
     private final Duration resendCooldown;
 
     public EmailVerificationCommandHandler(EmailVerificationRepository repository,
                                            VerificationEmailSender sender,
                                            Clock clock,
-                                           @Value("${app.verification.base-url:http://localhost:8080}") String baseUrl,
-                                           @Value("${app.verification.ttl-hours:24}") long ttlHours,
+                                           @Value("${app.verification.ttl-minutes:15}") long ttlMinutes,
                                            @Value("${app.verification.resend-cooldown-seconds:60}") long cooldownSeconds) {
         this.repository = repository;
         this.sender = sender;
         this.clock = clock;
-        this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        this.ttl = Duration.ofHours(ttlHours);
+        this.ttl = Duration.ofMinutes(ttlMinutes);
         this.resendCooldown = Duration.ofSeconds(cooldownSeconds);
     }
 
@@ -53,12 +48,17 @@ public class EmailVerificationCommandHandler {
         issue(command.studentId(), command.email(), command.recipientName());
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InvalidVerificationCodeException.class)
     public EmailVerificationStatusDto handle(ConfirmEmailVerificationCommand command) {
-        EmailVerification verification = repository
-                .findByTokenHash(VerificationToken.hashOf(command.token()))
-                .orElseThrow(InvalidVerificationTokenException::new);
-        verification.confirm(clock.instant());
+        String codeHash = VerificationCode.hashOf(command.email(), command.code());
+        EmailVerification verification = repository.findLatestByEmail(command.email())
+                .orElseThrow(() -> new InvalidVerificationCodeException(0));
+        try {
+            verification.confirm(codeHash, clock.instant());
+        } catch (InvalidVerificationCodeException ex) {
+            repository.save(verification);
+            throw ex;
+        }
         return IamDtoAssembler.toStatusDto(repository.save(verification));
     }
 
@@ -77,10 +77,11 @@ public class EmailVerificationCommandHandler {
     }
 
     private void issue(Long studentId, String email, String recipientName) {
-        VerificationToken token = VerificationToken.generate();
-        EmailVerification verification = EmailVerification.issue(studentId, email, token.hash(), ttl, clock.instant());
+        VerificationCode code = VerificationCode.generate(email);
+        while (repository.findByTokenHash(code.hash()).isPresent()) code = VerificationCode.generate(email);
+        EmailVerification verification = EmailVerification.issue(studentId, email, code.hash(), ttl, clock.instant());
         repository.save(verification);
-        sender.send(verification.getEmail(), recipientName, baseUrl + CONFIRM_PATH + token.raw());
+        sender.send(verification.getEmail(), recipientName, code.raw());
     }
 
     private static String localPart(String email) {

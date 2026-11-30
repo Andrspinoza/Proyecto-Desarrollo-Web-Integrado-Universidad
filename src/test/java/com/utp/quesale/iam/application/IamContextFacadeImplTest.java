@@ -89,7 +89,7 @@ class IamContextFacadeImplTest {
     @Test
     void studentWithConfirmedVerificationIsVerified() {
         EmailVerification verification = EmailVerification.issue(7L, "camila@utp.edu.pe", "hash", Duration.ofHours(1), NOW);
-        verification.confirm(NOW.plusSeconds(5));
+        verification.confirm("hash", NOW.plusSeconds(5));
         verifications.save(verification);
 
         assertTrue(facade.isEmailVerified(7L));

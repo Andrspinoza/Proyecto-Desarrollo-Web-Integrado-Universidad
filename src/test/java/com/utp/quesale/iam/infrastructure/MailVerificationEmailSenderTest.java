@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 
 class MailVerificationEmailSenderTest {
 
-    private static final String LINK = "https://quesale.example/api/v1/email-verifications/confirm?token=abc";
+    private static final String CODE = "482913";
 
     @SuppressWarnings("unchecked")
     private ObjectProvider<JavaMailSender> providerOf(JavaMailSender sender) {
@@ -54,20 +54,20 @@ class MailVerificationEmailSenderTest {
     }
 
     @Test
-    @DisplayName("Sin SMTP configurado no falla y solo deja el enlace en el registro")
+    @DisplayName("Sin SMTP configurado no falla y solo deja el código en el registro")
     void withoutSmtpItOnlyLogs() {
         MailVerificationEmailSender sender = new MailVerificationEmailSender(providerOf(null), "no-reply@quesale.pe");
 
-        assertDoesNotThrow(() -> sender.send("camila@utp.edu.pe", "Camila", LINK));
+        assertDoesNotThrow(() -> sender.send("camila@utp.edu.pe", "Camila", CODE));
     }
 
     @Test
-    @DisplayName("Con SMTP envía texto y HTML con un botón que abre el enlace")
-    void sendsHtmlWithClickableButton() throws Exception {
+    @DisplayName("Con SMTP envía texto y HTML con el código y sin enlaces")
+    void sendsCodeWithoutLinks() throws Exception {
         JavaMailSender mail = smtp();
         MailVerificationEmailSender sender = new MailVerificationEmailSender(providerOf(mail), "no-reply@quesale.pe");
 
-        sender.send("camila@utp.edu.pe", "Camila", LINK);
+        sender.send("camila@utp.edu.pe", "Camila", CODE);
 
         ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mail).send(captor.capture());
@@ -80,10 +80,11 @@ class MailVerificationEmailSenderTest {
         List<String> bodies = parts(message);
         String plain = bodies.stream().filter(b -> b.startsWith("text/plain")).findFirst().orElseThrow();
         String html = bodies.stream().filter(b -> b.startsWith("text/html")).findFirst().orElseThrow();
-        assertTrue(plain.contains(LINK));
+        assertTrue(plain.contains(CODE));
         assertTrue(plain.contains("Camila"));
-        assertTrue(html.contains("href=\"" + LINK + "\""));
-        assertTrue(html.contains("Confirmar mi correo"));
+        assertTrue(html.contains(CODE));
+        assertFalse(html.contains("href="));
+        assertFalse(plain.contains("http"));
     }
 
     @Test
@@ -92,7 +93,7 @@ class MailVerificationEmailSenderTest {
         JavaMailSender mail = smtp();
         MailVerificationEmailSender sender = new MailVerificationEmailSender(providerOf(mail), "no-reply@quesale.pe");
 
-        sender.send("camila@utp.edu.pe", "<b>Camila</b>", LINK);
+        sender.send("camila@utp.edu.pe", "<b>Camila</b>", CODE);
 
         ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mail).send(captor.capture());
@@ -110,6 +111,6 @@ class MailVerificationEmailSenderTest {
         MailVerificationEmailSender sender = new MailVerificationEmailSender(providerOf(mail), "no-reply@quesale.pe");
 
         assertThrows(VerificationEmailDeliveryException.class,
-                () -> sender.send("camila@utp.edu.pe", "Camila", LINK));
+                () -> sender.send("camila@utp.edu.pe", "Camila", CODE));
     }
 }

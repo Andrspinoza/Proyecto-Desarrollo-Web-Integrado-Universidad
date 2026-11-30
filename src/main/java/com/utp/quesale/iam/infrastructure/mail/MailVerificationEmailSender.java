@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class MailVerificationEmailSender implements VerificationEmailSender {
 
     private static final Logger log = LoggerFactory.getLogger(MailVerificationEmailSender.class);
-    private static final String SUBJECT = "Verifica tu correo en ¿Qué sale?";
+    private static final String SUBJECT = "Tu código de ¿Qué sale?";
 
     private final ObjectProvider<JavaMailSender> mailSender;
     private final String from;
@@ -27,16 +27,16 @@ public class MailVerificationEmailSender implements VerificationEmailSender {
     }
 
     @Override
-    public void send(String toEmail, String recipientName, String verificationLink) {
+    public void send(String toEmail, String recipientName, String verificationCode) {
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null) {
-            log.info("Correo de verificación para {} (SMTP no configurado): {}", toEmail, verificationLink);
+            log.info("Código de verificación para {} (SMTP no configurado): {}", toEmail, verificationCode);
             return;
         }
         try {
-            sender.send(EmailLayout.build(sender, from, toEmail, SUBJECT, recipientName,
-                    "Confirma que este correo es tuyo para terminar de crear tu cuenta.",
-                    "Confirmar mi correo", verificationLink,
+            sender.send(EmailLayout.buildCode(sender, from, toEmail, SUBJECT, recipientName,
+                    "Escribe este código en ¿Qué sale? para terminar de crear tu cuenta. Vence en 15 minutos.",
+                    verificationCode,
                     "Si no creaste una cuenta en ¿Qué sale?, ignora este mensaje."));
         } catch (MailException | MessagingException ex) {
             log.warn("Falló el envío del correo de verificación a {}: {}", toEmail, ex.getMessage());
