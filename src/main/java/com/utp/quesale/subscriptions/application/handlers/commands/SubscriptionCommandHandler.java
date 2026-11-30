@@ -1,5 +1,7 @@
 package com.utp.quesale.subscriptions.application.handlers.commands;
 
+import com.utp.quesale.subscriptions.domain.exceptions.PaymentRequiredException;
+import com.utp.quesale.subscriptions.domain.services.PaymentGateway;
 import com.utp.quesale.subscriptions.application.assemblers.SubscriptionsDtoAssembler;
 import com.utp.quesale.subscriptions.application.commands.CancelSubscriptionCommand;
 import com.utp.quesale.subscriptions.application.commands.SubscribeCommand;
@@ -15,15 +17,18 @@ import java.time.Instant;
 @Service
 public class SubscriptionCommandHandler {
     private final SubscriptionRepository repository;
+    private final PaymentGateway gateway;
     private final Clock clock;
 
-    public SubscriptionCommandHandler(SubscriptionRepository repository, Clock clock) {
+    public SubscriptionCommandHandler(SubscriptionRepository repository, PaymentGateway gateway, Clock clock) {
         this.repository = repository;
+        this.gateway = gateway;
         this.clock = clock;
     }
 
     @Transactional
     public SubscriptionDto handle(SubscribeCommand command) {
+        if (gateway.isEnabled()) throw new PaymentRequiredException();
         Instant now = clock.instant();
         repository.findLatestByStudentId(command.studentId())
                 .filter(current -> current.isActiveAt(now))

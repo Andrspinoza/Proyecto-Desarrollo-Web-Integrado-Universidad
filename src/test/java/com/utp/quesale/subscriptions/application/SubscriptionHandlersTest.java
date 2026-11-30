@@ -52,7 +52,7 @@ class SubscriptionHandlersTest {
             public Clock withZone(ZoneId zone) { return this; }
             public Instant instant() { return now; }
         };
-        commands = new SubscriptionCommandHandler(repository, clock);
+        commands = new SubscriptionCommandHandler(repository, new FakePaymentGateway(false), clock);
         queries = new GetMySubscriptionQueryHandler(repository, clock);
         facade = new SubscriptionsContextFacadeImpl(queries);
     }
