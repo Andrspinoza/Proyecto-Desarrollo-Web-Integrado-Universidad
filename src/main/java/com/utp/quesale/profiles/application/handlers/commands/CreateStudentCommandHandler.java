@@ -28,7 +28,7 @@ public class CreateStudentCommandHandler {
     @Transactional
     public StudentDto handle(CreateStudentCommand command) {
         Student student = new Student(command.universityId(), command.email(),
-                new FullName(command.firstName(), command.lastName()));
+                FullName.forNewStudent(command.firstName(), command.lastName()));
         if (!iam.isActiveUniversity(student.getUniversityId()))
             throw new StudentUniversityNotFoundException(student.getUniversityId());
         if (!iam.universityAcceptsEmail(student.getUniversityId(), student.getEmail()))
