@@ -35,7 +35,9 @@ class SubscriptionsEndpointsIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3))
                 .andExpect(jsonPath("$[1].plan").value("CAMPUS"))
-                .andExpect(jsonPath("$[1].monthlyPrice").value(9.90))
+                .andExpect(jsonPath("$[1].monthlyPrice").value(5.00))
+                .andExpect(jsonPath("$[1].available").value(true))
+                .andExpect(jsonPath("$[2].available").value(false))
                 .andExpect(jsonPath("$[0].seesWhoLikesYou").value(false));
 
         mvc.perform(get("/api/v1/subscriptions/me").header("X-Student-Id", 1))

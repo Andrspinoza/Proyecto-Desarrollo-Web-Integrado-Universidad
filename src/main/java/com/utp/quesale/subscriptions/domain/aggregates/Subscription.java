@@ -40,6 +40,11 @@ public class Subscription {
         return status == SubscriptionStatus.ACTIVE && now.isBefore(endsAt);
     }
 
+    public void extendOnePeriod(Instant now) {
+        if (!isActiveAt(now)) throw new IllegalStateException("Only an active subscription can be extended");
+        endsAt = endsAt.plus(PERIOD);
+    }
+
     public void cancel(Instant now) {
         if (!isActiveAt(now)) throw new IllegalStateException("The subscription is not active");
         status = SubscriptionStatus.CANCELLED;
