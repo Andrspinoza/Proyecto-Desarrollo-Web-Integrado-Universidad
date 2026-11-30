@@ -11,7 +11,7 @@ public final class SubscriptionResourceAssembler {
 
     public static PlanResource toResource(Plan plan) {
         return new PlanResource(plan, plan.getMonthlyPrice(), plan.getDailyConnectionRequests(),
-                plan.getDailyMeetupRequests(), plan.getActiveOrganizedMeetups(), plan.seesWhoLikesYou());
+                plan.getDailyMeetupRequests(), plan.getActiveOrganizedMeetups(), plan.seesWhoLikesYou(), plan.isAvailable());
     }
 
     public static SubscriptionResource toResourceFromDto(SubscriptionDto dto) {
