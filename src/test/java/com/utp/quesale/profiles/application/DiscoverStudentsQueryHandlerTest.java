@@ -31,6 +31,21 @@ class DiscoverStudentsQueryHandlerTest {
         assertEquals(List.of(2L, 3L), results.stream().map(DiscoverStudentsQueryHandler.Result::id).toList());
     }
 
+    @Test void ignoresAccentsCaseAndWordOrder() {
+        var repository = mock(StudentRepository.class);
+        var moderation = mock(ModerationContextFacade.class);
+        var iam = mock(IamContextFacade.class);
+        when(repository.existsById(1L)).thenReturn(true);
+        when(repository.findAll()).thenReturn(List.of(student(1L, 1L, "Andres"),
+                new Student(2L, new StudentRecordId(), 1L, "m@uni.edu.pe", new FullName("María Fernanda", "Licas"), Instant.now())));
+        when(iam.isEmailVerified(2L)).thenReturn(true);
+        var handler = new DiscoverStudentsQueryHandler(repository, moderation, iam);
+        for (String query : List.of("maria fernanda", "MARIA", "licas maria", "  fernanda   licas ")) {
+            assertEquals(List.of(2L), handler.handle(1L, query).stream().map(DiscoverStudentsQueryHandler.Result::id).toList(), query);
+        }
+        assertTrue(handler.handle(1L, "maria pedro").isEmpty());
+    }
+
     private Student student(Long id, Long university, String name) {
         return new Student(id, new StudentRecordId(), university, "a" + id + "@uni.edu.pe", new FullName(name, "Apellido"), Instant.now());
     }

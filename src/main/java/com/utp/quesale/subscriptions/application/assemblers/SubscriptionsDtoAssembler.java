@@ -10,10 +10,11 @@ public final class SubscriptionsDtoAssembler {
 
     public static SubscriptionDto toDto(Subscription subscription) {
         return new SubscriptionDto(subscription.getStudentId(), subscription.getPlan(),
-                subscription.getStartedAt(), subscription.getEndsAt());
+                subscription.getStartedAt(), subscription.getEndsAt(),
+                subscription.renewsAutomatically());
     }
 
     public static SubscriptionDto free(Long studentId) {
-        return new SubscriptionDto(studentId, Plan.FREE, null, null);
+        return new SubscriptionDto(studentId, Plan.FREE, null, null, false);
     }
 }

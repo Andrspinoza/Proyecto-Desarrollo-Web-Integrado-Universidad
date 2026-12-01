@@ -71,17 +71,17 @@ class PremiumPaymentCommandHandlerTest {
     }
 
     @Test
-    @DisplayName("Pagar Campus cobra S/ 5.00 en soles, guarda el pago y activa 30 días")
+    @DisplayName("Pagar Campus cobra S/ 4.90 en soles, guarda el pago y activa 30 días")
     void payingActivatesThirtyDays() {
         SubscriptionDto dto = handler.handle(new PayPremiumCommand(1L, Plan.CAMPUS, TOKEN, "ana@utp.edu.pe"));
 
         assertEquals(Plan.CAMPUS, dto.plan());
         assertEquals(NOW.plus(Subscription.PERIOD), dto.endsAt());
-        assertEquals(500, gateway.charges().get(0).amountInCents());
+        assertEquals(490, gateway.charges().get(0).amountInCents());
         assertEquals("PEN", gateway.charges().get(0).currency());
         assertEquals(TOKEN, gateway.charges().get(0).sourceToken());
         assertEquals("chr_test_1", payments.get(0).getChargeId());
-        assertEquals(500, payments.get(0).getAmountInCents());
+        assertEquals(490, payments.get(0).getAmountInCents());
     }
 
     @Test
@@ -139,7 +139,7 @@ class PremiumPaymentCommandHandlerTest {
     @DisplayName("Con Culqi configurado ya no se puede activar un plan gratis por el camino simulado")
     void simulatedSubscriptionNeedsPaymentWhenCulqiIsConfigured() {
         SubscriptionCommandHandler simulated = new SubscriptionCommandHandler(subscriptionRepository, gateway,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                new FakeRecurringGateway(), Clock.fixed(NOW, ZoneOffset.UTC));
 
         assertThrows(PaymentRequiredException.class, () -> simulated.handle(new SubscribeCommand(1L, Plan.CAMPUS)));
     }

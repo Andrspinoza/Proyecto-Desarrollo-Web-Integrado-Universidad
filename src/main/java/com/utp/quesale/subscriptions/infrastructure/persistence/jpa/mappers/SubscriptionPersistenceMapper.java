@@ -10,7 +10,7 @@ public class SubscriptionPersistenceMapper {
 
     public Subscription toDomain(SubscriptionJpaEntity entity) {
         return new Subscription(entity.getId(), entity.getStudent().getId(), entity.getPlan(), entity.getStatus(),
-                entity.getStartedAt(), entity.getEndsAt());
+                entity.getStartedAt(), entity.getEndsAt(), entity.getRecurringId());
     }
 
     public SubscriptionJpaEntity toEntity(Subscription subscription, StudentJpaEntity student) {
@@ -21,6 +21,7 @@ public class SubscriptionPersistenceMapper {
         entity.setStatus(subscription.getStatus());
         entity.setStartedAt(subscription.getStartedAt());
         entity.setEndsAt(subscription.getEndsAt());
+        entity.setRecurringId(subscription.getRecurringId());
         return entity;
     }
 }

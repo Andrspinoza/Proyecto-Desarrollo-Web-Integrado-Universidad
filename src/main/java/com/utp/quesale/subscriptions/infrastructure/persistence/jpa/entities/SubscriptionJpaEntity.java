@@ -37,4 +37,7 @@ public class SubscriptionJpaEntity {
 
     @Column(name = "ends_at", nullable = false)
     private Instant endsAt;
+
+    @Column(name = "recurring_id", length = 60)
+    private String recurringId;
 }
