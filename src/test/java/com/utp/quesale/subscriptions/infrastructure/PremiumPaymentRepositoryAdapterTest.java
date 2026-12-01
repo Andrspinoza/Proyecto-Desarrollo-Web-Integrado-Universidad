@@ -54,7 +54,7 @@ class PremiumPaymentRepositoryAdapterTest {
 
         List<PremiumPayment> found = repository.findByStudentId(student.getId());
         assertEquals(List.of("chr_test_2", "chr_test_1"), found.stream().map(PremiumPayment::getChargeId).toList());
-        assertEquals(500, found.get(0).getAmountInCents());
+        assertEquals(490, found.get(0).getAmountInCents());
         assertEquals(Plan.CAMPUS, found.get(0).getPlan());
     }
 }

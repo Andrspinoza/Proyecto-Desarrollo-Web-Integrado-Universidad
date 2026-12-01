@@ -2,6 +2,7 @@ package com.utp.quesale.subscriptions.application.handlers.commands;
 
 import com.utp.quesale.subscriptions.domain.exceptions.PaymentRequiredException;
 import com.utp.quesale.subscriptions.domain.services.PaymentGateway;
+import com.utp.quesale.subscriptions.domain.services.RecurringGateway;
 import com.utp.quesale.subscriptions.application.assemblers.SubscriptionsDtoAssembler;
 import com.utp.quesale.subscriptions.application.commands.CancelSubscriptionCommand;
 import com.utp.quesale.subscriptions.application.commands.SubscribeCommand;
@@ -18,11 +19,14 @@ import java.time.Instant;
 public class SubscriptionCommandHandler {
     private final SubscriptionRepository repository;
     private final PaymentGateway gateway;
+    private final RecurringGateway recurring;
     private final Clock clock;
 
-    public SubscriptionCommandHandler(SubscriptionRepository repository, PaymentGateway gateway, Clock clock) {
+    public SubscriptionCommandHandler(SubscriptionRepository repository, PaymentGateway gateway,
+                                      RecurringGateway recurring, Clock clock) {
         this.repository = repository;
         this.gateway = gateway;
+        this.recurring = recurring;
         this.clock = clock;
     }
 
@@ -44,6 +48,11 @@ public class SubscriptionCommandHandler {
         Subscription current = repository.findLatestByStudentId(command.studentId())
                 .filter(subscription -> subscription.isActiveAt(now))
                 .orElseThrow(() -> new IllegalStateException("The student has no active subscription"));
+        if (current.renewsAutomatically()) {
+            recurring.cancel(current.getRecurringId());
+            current.stopRenewal();
+            return SubscriptionsDtoAssembler.toDto(repository.save(current));
+        }
         current.cancel(now);
         repository.save(current);
         return SubscriptionsDtoAssembler.free(command.studentId());

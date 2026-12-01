@@ -15,9 +15,9 @@ class PremiumPaymentTest {
     private static final Instant NOW = Instant.parse("2026-11-30T12:00:00Z");
 
     @Test
-    @DisplayName("Campus cuesta S/ 5.00, se puede comprar y Campus Pro todavía no")
+    @DisplayName("Campus cuesta S/ 4.90, se puede comprar y Campus Pro todavía no")
     void prices() {
-        assertEquals(500, Plan.CAMPUS.priceInCents());
+        assertEquals(490, Plan.CAMPUS.priceInCents());
         assertTrue(Plan.CAMPUS.isAvailable());
         assertFalse(Plan.CAMPUS_PRO.isAvailable());
         assertFalse(Plan.FREE.isAvailable());
@@ -28,7 +28,7 @@ class PremiumPaymentTest {
     void paymentRecordsThePlanPrice() {
         PremiumPayment payment = PremiumPayment.record(1L, Plan.CAMPUS, "chr_test_1", NOW);
 
-        assertEquals(500, payment.getAmountInCents());
+        assertEquals(490, payment.getAmountInCents());
         assertThrows(IllegalArgumentException.class, () -> PremiumPayment.record(1L, Plan.FREE, "chr_test_1", NOW));
         assertThrows(IllegalArgumentException.class, () -> PremiumPayment.record(1L, Plan.CAMPUS, " ", NOW));
     }

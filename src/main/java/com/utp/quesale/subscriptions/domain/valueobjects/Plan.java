@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public enum Plan {
     FREE(new BigDecimal("0.00"), 5, 3, 1, false, false),
-    CAMPUS(new BigDecimal("5.00"), -1, -1, -1, true, true),
+    CAMPUS(new BigDecimal("4.90"), -1, -1, -1, true, true),
     CAMPUS_PRO(new BigDecimal("19.90"), -1, -1, -1, true, false);
 
     public static final int UNLIMITED = -1;

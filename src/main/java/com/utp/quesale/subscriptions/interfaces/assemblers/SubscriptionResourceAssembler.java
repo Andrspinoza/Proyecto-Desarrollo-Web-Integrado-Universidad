@@ -15,6 +15,6 @@ public final class SubscriptionResourceAssembler {
     }
 
     public static SubscriptionResource toResourceFromDto(SubscriptionDto dto) {
-        return new SubscriptionResource(dto.studentId(), toResource(dto.plan()), dto.startedAt(), dto.endsAt());
+        return new SubscriptionResource(dto.studentId(), toResource(dto.plan()), dto.startedAt(), dto.endsAt(), dto.autoRenew());
     }
 }
