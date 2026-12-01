@@ -27,15 +27,34 @@ public class DiscoverStudentsQueryHandler {
     public List<Result> handle(Long viewerId, String query) {
         if (viewerId == null || viewerId <= 0) throw new IllegalArgumentException("Student id must be positive");
         if (!students.existsById(viewerId)) throw new StudentNotFoundException(viewerId);
-        String term = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
+        String term = query == null ? "" : query.strip();
         if (term.length() > 100) throw new IllegalArgumentException("Search term is too long");
+        String[] words = normalize(term).isEmpty() ? new String[0] : normalize(term).split(" ");
         return students.findAll().stream()
                 .filter(student -> !student.getId().equals(viewerId))
-                .filter(student -> (student.getFullName().firstName() + " " + student.getFullName().lastName()).toLowerCase(Locale.ROOT).contains(term))
+                .filter(student -> matches(student.getFullName().firstName() + " " + student.getFullName().lastName(), words))
                 .filter(student -> iam.isEmailVerified(student.getId()))
                 .filter(student -> !moderation.isBlocked(viewerId, student.getId()))
+                .sorted(java.util.Comparator.comparing((com.utp.quesale.profiles.domain.aggregates.Student s) ->
+                        !normalize(s.getFullName().firstName() + " " + s.getFullName().lastName()).startsWith(words.length == 0 ? "" : words[0])))
                 .limit(50)
                 .map(student -> new Result(student.getId(), student.getFullName().firstName(), student.getFullName().lastName()))
                 .toList();
+    }
+
+    private static String normalize(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("\\s+", " ")
+                .strip();
+    }
+
+    private static boolean matches(String fullName, String[] words) {
+        String name = normalize(fullName);
+        for (String word : words) {
+            if (!name.contains(word)) return false;
+        }
+        return true;
     }
 }
