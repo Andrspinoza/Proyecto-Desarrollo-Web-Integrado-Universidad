@@ -10,11 +10,14 @@ import com.utp.quesale.profiles.application.handlers.commands.CreateStudentComma
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.Instant;
 import java.util.Locale;
 
 @Tag(name = "Auth", description = "Registro, inicio de sesión y restablecimiento de contraseña")
@@ -28,28 +31,42 @@ public class AuthController {
     private final EmailVerificationCommandHandler verification;
     private final EmailVerificationRepository verificationRepository;
     private final AuthRateLimiter limiter;
+    private final String termsVersion;
     private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder();
     private final String dummyHash = passwords.encode("dummy-password-not-a-valid-account");
     public AuthController(AccountJpaRepository accounts, CreateStudentCommandHandler students,
                           IamContextFacade iam, JwtService jwt, EmailVerificationCommandHandler verification,
                           EmailVerificationRepository verificationRepository, AuthRateLimiter limiter) {
+        this(accounts, students, iam, jwt, verification, verificationRepository, limiter, "2026-12-02");
+    }
+    @Autowired
+    public AuthController(AccountJpaRepository accounts, CreateStudentCommandHandler students,
+                          IamContextFacade iam, JwtService jwt, EmailVerificationCommandHandler verification,
+                          EmailVerificationRepository verificationRepository, AuthRateLimiter limiter,
+                          @Value("${app.legal.terms-version:2026-12-02}") String termsVersion) {
+        this.termsVersion = termsVersion;
         this.accounts = accounts; this.students = students; this.iam = iam; this.jwt = jwt; this.verification = verification;
         this.verificationRepository = verificationRepository; this.limiter = limiter;
     }
     public record Registration(@NotNull @Positive Long universityId, @NotBlank @Email @Size(max=120) String email,
                                @NotBlank @Size(min=8,max=72) String password,
-                               @NotBlank @Size(max=60) String firstName, @NotBlank @Size(max=60) String lastName) {}
+                               @NotBlank @Size(max=60) String firstName, @NotBlank @Size(max=60) String lastName,
+                               Boolean acceptedTerms) {}
     public record Login(@NotBlank @Email @Size(max=120) String email, @NotBlank @Size(max=72) String password) {}
     public record RegistrationResponse(Long studentId, String message) {}
     public record LoginResponse(String accessToken, String tokenType, int expiresIn, Long studentId) {}
 
     @PostMapping("/register") @ResponseStatus(HttpStatus.CREATED) @Transactional
     public RegistrationResponse register(@Valid @RequestBody Registration body) {
+        if (Boolean.FALSE.equals(body.acceptedTerms()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debes aceptar los términos y la política de privacidad");
         String email = body.email().trim().toLowerCase(Locale.ROOT);
         if (accounts.findByEmailIgnoreCase(email).isPresent())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede registrar esta cuenta");
         var student = students.handle(new CreateStudentCommand(body.universityId(), email, body.firstName(), body.lastName()));
-        accounts.save(new AccountEntity(email, passwords.encode(body.password()), student.id()));
+        var account = new AccountEntity(email, passwords.encode(body.password()), student.id());
+        if (Boolean.TRUE.equals(body.acceptedTerms())) account.acceptTerms(termsVersion, Instant.now());
+        accounts.save(account);
         return new RegistrationResponse(student.id(), "Te enviamos un código de 6 dígitos a tu correo institucional");
     }
     @PostMapping("/login")
