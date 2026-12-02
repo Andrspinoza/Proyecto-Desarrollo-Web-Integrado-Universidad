@@ -24,10 +24,22 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
     private final String[] allowedOrigins;
     private JwtService jwt;
     private boolean authEnabled = true;
+    private String relayHost = "";
+    private int relayPort = 61613;
+    private String relayLogin = "guest";
+    private String relayPasscode = "guest";
 
     @Autowired
     public void setAuth(JwtService jwt, @Value("${app.auth.enabled:true}") boolean enabled) {
         this.jwt = jwt; this.authEnabled = enabled;
+    }
+
+    @Autowired
+    public void setBrokerRelay(@Value("${app.websocket.relay.host:}") String host,
+                               @Value("${app.websocket.relay.port:61613}") int port,
+                               @Value("${app.websocket.relay.login:guest}") String login,
+                               @Value("${app.websocket.relay.passcode:guest}") String passcode) {
+        this.relayHost = host; this.relayPort = port; this.relayLogin = login; this.relayPasscode = passcode;
     }
 
     public WebSocketConfiguration(@Value("${app.websocket.allowed-origins:*}") String[] allowedOrigins) {
@@ -43,7 +55,16 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        registry.enableSimpleBroker("/queue");
+        if (relayHost.isBlank()) {
+            registry.enableSimpleBroker("/queue");
+        } else {
+            registry.enableStompBrokerRelay("/queue", "/topic")
+                    .setRelayHost(relayHost).setRelayPort(relayPort)
+                    .setClientLogin(relayLogin).setClientPasscode(relayPasscode)
+                    .setSystemLogin(relayLogin).setSystemPasscode(relayPasscode)
+                    .setUserDestinationBroadcast("/topic/unresolved-user")
+                    .setUserRegistryBroadcast("/topic/user-registry");
+        }
         registry.setUserDestinationPrefix("/user");
         registry.setApplicationDestinationPrefixes("/app");
     }
