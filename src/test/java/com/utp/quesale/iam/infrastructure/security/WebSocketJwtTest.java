@@ -33,6 +33,13 @@ class WebSocketJwtTest {
         interceptor().preSend(frame(headers), null);
         assertEquals("42", headers.getUser().getName());
     }
+    @Test void canSubscribeToEveryQueueTheFrontendUses() {
+        for (String queue : new String[]{"messages", "matches", "calls", "communities", "games", "chat-extras"}) {
+            var headers = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+            headers.setUser(() -> "42"); headers.setDestination("/user/queue/" + queue);
+            assertDoesNotThrow(() -> interceptor().preSend(frame(headers), null), queue);
+        }
+    }
     @Test void cannotSubscribeToRawQueueOfAnotherStudent() {
         var headers = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
         headers.setUser(() -> "42"); headers.setDestination("/queue/messages-user99");
