@@ -47,9 +47,9 @@ class ProfileDetailsTest {
         var profile = profile();
         assertThrows(IllegalArgumentException.class, () -> profile.updateDetails(Gender.MALE, TODAY, null, TODAY));
         assertThrows(IllegalArgumentException.class, () -> profile.updateDetails(Gender.MALE, TODAY.plusDays(1), null, TODAY));
-        assertThrows(IllegalArgumentException.class, () -> profile.updateDetails(Gender.MALE, TODAY.minusYears(15), null, TODAY));
+        assertThrows(IllegalArgumentException.class, () -> profile.updateDetails(Gender.MALE, TODAY.minusYears(17), null, TODAY));
         assertThrows(IllegalArgumentException.class, () -> profile.updateDetails(Gender.MALE, TODAY.minusYears(101), null, TODAY));
-        assertDoesNotThrow(() -> profile.updateDetails(Gender.MALE, TODAY.minusYears(16), null, TODAY));
+        assertDoesNotThrow(() -> profile.updateDetails(Gender.MALE, TODAY.minusYears(18), null, TODAY));
         assertDoesNotThrow(() -> profile.updateDetails(Gender.MALE, TODAY.minusYears(100), null, TODAY));
     }
 

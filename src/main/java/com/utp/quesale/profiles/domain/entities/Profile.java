@@ -54,7 +54,7 @@ public class Profile {
         if (birthDate != null) {
             if (!birthDate.isBefore(today)) throw new IllegalArgumentException("Birth date must be in the past");
             int age = Period.between(birthDate, today).getYears();
-            if (age < 16 || age > 100) throw new IllegalArgumentException("Age must be between 16 and 100");
+            if (age < 18 || age > 100) throw new IllegalArgumentException("Age must be between 18 and 100");
         }
         if (campus != null && campus.strip().length() > 60)
             throw new IllegalArgumentException("Campus must be at most 60 characters");
