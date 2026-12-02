@@ -168,8 +168,9 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-26 | ✅ | Código de 6 dígitos sin enlace (15 min, 5 intentos) en vez del enlace de D-18 | Outlook retenía el enlace |
 | D-27 | ✅ | Descubrir sugiere de todas las universidades; `interestedIn` ordena (primero quien encaja), no excluye | Socializar, no solo salir |
 | D-28 | ✅ | Culqi: prepago de 30 días (tarjeta o Yape); Campus S/ 5; llaves solo en el servidor | Cobro real |
-| D-25 | ✅ | En FREE las solicitudes recibidas se ven solo como número y miniaturas de 10 px; pedir a quien ya te pidió es match. `PREMIUM_ADMIRERS_LOCKED=false` lo apaga | Modelo freemium |
+| D-25 | ⛔ | ~~En FREE las solicitudes recibidas se ven solo como número y miniaturas de 10 px~~ — reemplazada por D-32 | Bloqueaba una función básica |
 | D-29 | ✅ | Funciones nuevas con bandera apagada (`FEATURE_<NOMBRE>`, `GET /features`) y eventos PostHog. Momentos: historias de 24 h, foto o texto, las de conexiones primero, el autor ve quién la vio, bloqueados no la ven | Medir cuál se usa más |
+| D-32 | ✅ | Las solicitudes de conexión recibidas muestran siempre quién las envió; Premium no bloquea funciones básicas (a lo sumo limita cantidades). `PREMIUM_ADMIRERS_LOCKED` queda en `false` por defecto | Quien envía una solicitud espera que la otra persona vea quién fue |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
@@ -503,3 +504,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-11-29 | André | D-23 (PostHog), D-24 (preferencia de género) y D-25 (admiradores) | Medir el uso y filtrar Descubrir |
 | 2026-11-30 | André | D-26 a D-28 | Correo, socializar, pagos |
 | 2026-12-01 | André | D-29 | Momentos detrás de bandera |
+| 2026-12-01 | André | D-25 reemplazada por D-32: las solicitudes recibidas se ven completas para todos | Pedido de André: Premium no bloquea lo básico |
