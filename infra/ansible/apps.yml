@@ -27,12 +27,14 @@
         mode: preserve
 
     - name: Instalar cert-manager
+      when: expose_ingress | default(false) | bool
       ansible.builtin.command: >
         /usr/local/bin/k3s kubectl apply -f
         https://github.com/cert-manager/cert-manager/releases/download/{{ cert_manager_version }}/cert-manager.yaml
       changed_when: false
 
     - name: Esperar al webhook de cert-manager
+      when: expose_ingress | default(false) | bool
       ansible.builtin.command: /usr/local/bin/k3s kubectl -n cert-manager rollout status deployment/cert-manager-webhook --timeout=240s
       changed_when: false
 
@@ -51,18 +53,21 @@
       changed_when: false
 
     - name: Emisor de certificados
+      when: expose_ingress | default(false) | bool
       ansible.builtin.template:
         src: clusterissuer.yaml.j2
         dest: /opt/quesale/clusterissuer.yaml
         mode: "0640"
 
     - name: Entrada HTTPS
+      when: expose_ingress | default(false) | bool
       ansible.builtin.template:
         src: ingress.yaml.j2
         dest: /opt/quesale/ingress.yaml
         mode: "0640"
 
     - name: Aplicar emisor y entrada
+      when: expose_ingress | default(false) | bool
       ansible.builtin.command: "/usr/local/bin/k3s kubectl apply -f {{ item }}"
       loop:
         - /opt/quesale/clusterissuer.yaml

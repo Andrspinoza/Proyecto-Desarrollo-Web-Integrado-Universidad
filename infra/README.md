@@ -23,8 +23,8 @@ Secretos del repo: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN
 ### Qué no cubre
 
 - La rama de datos: un despliegue que cambie el esquema no se revierte con el jar; el respaldo previo permite restaurar a mano.
-- Un solo servidor y una sola base. K3s en los tres nodos existe pero no aloja la aplicación.
-- No hay entorno de staging separado todavía.
+- Un solo servidor y una sola base. La aplicación todavía no corre en K3s.
+- El entorno de prueba vive en K3s, en el namespace `quesale-prueba` (ver «Clúster K3s actual»).
 
 ---
 
@@ -99,15 +99,24 @@ ssh deploy@<ip-nodo-1> "sudo k3s kubectl -n quesale get pods"
 curl -I https://<dominio>/v3/api-docs
 ```
 
-Prueba de caída: apagar un nodo desde el panel de Contabo y comprobar que `get nodes` sigue respondiendo.
+Respaldos de MySQL: cada día a las 03:00 (Lima) en el volumen `mysql-backup`, que se agenda de preferencia en un nodo distinto al de MySQL; se conservan 7 días. Respaldos de etcd: cada 6 horas en el servidor, se conservan 12.
 
-Respaldos: cada día a las 03:00 (Lima) en `/var/backups/quesale` del nodo 1; se conservan 7 días.
+## Clúster K3s actual
+
+| Nodo | Rol | Motivo |
+|---|---|---|
+| node3 (10.10.0.3) | Servidor con etcd embebido | Su disco confirma una escritura sincronizada en ~3 ms; etcd pide menos de 10 ms |
+| node2 (10.10.0.2) | Agente | Su disco tarda ~16 ms: con etcd encima generó cientos de avisos «took too long» por minuto |
+
+- Sin Longhorn: con discos de VPS saturó los nodos (carga de 16 a 19). MySQL usa `local-path` y queda en el agente.
+- Reservas del kubelet (`system-reserved`, `kube-reserved`, `eviction-hard`) para que los pods no ahoguen al sistema; etcd con `heartbeat-interval=500` y `election-timeout=5000`.
+- La API corre con dos réplicas en nodos distintos. El chat usa RabbitMQ como relay STOMP (`WS_RELAY_HOST`): sin relay, cada réplica tenía su broker en memoria y un mensaje llegaba solo si emisor y receptor caían en la misma réplica. Sin `WS_RELAY_HOST` la API vuelve al broker en memoria (producción en Docker).
+- `overlays/prueba` levanta la app en `quesale-prueba` con una copia de la base, sin SMTP ni llaves de Culqi y con su propio `JWT_SECRET`.
+- Con dos nodos solo hay un servidor de etcd: si node3 cae, los pods siguen corriendo pero el clúster no acepta cambios. Al sumar la VPS 1 como servidor y pasar node2 a servidor quedan tres miembros de etcd.
 
 ## Límites conocidos
 
-- La API corre con **una réplica**: el broker STOMP del chat vive en memoria.
-- MySQL es una sola instancia fijada al nodo 1. Si ese nodo cae, la base no está disponible hasta recuperarlo; los respaldos están en el mismo nodo.
+- MySQL es una sola instancia en `local-path`: si su nodo cae, la base no está disponible hasta recuperarlo.
 - Con tres registros A, un nodo caído deja de recibir tráfico solo cuando se quita su registro.
 - Los tres nodos comparten región.
 - Terraform guarda su estado en `infra/terraform/terraform.tfstate` local (ignorado por git): no lo borres.
-- Nada de esto se ha ejecutado aún contra VPS reales; la primera corrida puede pedir ajustes.

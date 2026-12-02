@@ -1,4 +1,20 @@
-- name: Primer nodo del clúster
+- name: Configuración de K3s en cada nodo
+  hosts: k3s_servers
+  become: true
+  tasks:
+    - name: Carpeta de configuración
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: "0755"
+
+    - name: Archivo de configuración
+      ansible.builtin.template:
+        src: k3s-config.yaml.j2
+        dest: /etc/rancher/k3s/config.yaml
+        mode: "0600"
+
+- name: Primer servidor del clúster
   hosts: k3s_servers[0]
   become: true
   tasks:
@@ -7,15 +23,11 @@
         curl -sfL https://get.k3s.io |
         INSTALL_K3S_VERSION={{ k3s_version }}
         sh -s - server --cluster-init
-        --node-ip {{ wg_ip }}
-        --advertise-address {{ wg_ip }}
-        --flannel-iface wg0
-        --tls-san {{ ansible_host }}
       args:
         creates: /usr/local/bin/k3s
 
     - name: Esperar a que el nodo esté listo
-      ansible.builtin.command: /usr/local/bin/k3s kubectl wait --for=condition=Ready node/{{ inventory_hostname }} --timeout=180s
+      ansible.builtin.command: /usr/local/bin/k3s kubectl wait --for=condition=Ready node/{{ inventory_hostname }} --timeout=240s
       changed_when: false
 
     - name: Leer el token del clúster
@@ -36,15 +48,14 @@
       ansible.builtin.shell: >
         curl -sfL https://get.k3s.io |
         INSTALL_K3S_VERSION={{ k3s_version }}
-        sh -s - server
-        --server https://{{ hostvars[groups['k3s_servers'][0]].wg_ip }}:6443
-        --token {{ hostvars[groups['k3s_servers'][0]].k3s_token }}
-        --node-ip {{ wg_ip }}
-        --advertise-address {{ wg_ip }}
-        --flannel-iface wg0
+        K3S_URL=https://{{ hostvars[groups['k3s_servers'][0]].wg_ip }}:6443
+        K3S_TOKEN={{ hostvars[groups['k3s_servers'][0]].k3s_token }}
+        sh -s - {{ k3s_role }}
       args:
         creates: /usr/local/bin/k3s
+      no_log: true
 
     - name: Esperar a que el nodo esté listo
       ansible.builtin.command: /usr/local/bin/k3s kubectl wait --for=condition=Ready node/{{ inventory_hostname }} --timeout=240s
+      delegate_to: "{{ groups['k3s_servers'][0] }}"
       changed_when: false
