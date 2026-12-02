@@ -27,6 +27,8 @@ spec:
           ports:
             - containerPort: 61613
           env:
+            - name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS
+              value: "+sbwt none +sbwtdcpu none +sbwtdio none"
             - name: RABBITMQ_DEFAULT_USER
               valueFrom:
                 secretKeyRef:
