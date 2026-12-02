@@ -7,7 +7,8 @@ public enum Feature {
     GAMES,
     MARKETPLACE,
     CONFESSIONS,
-    CHAT_EXTRAS;
+    CHAT_EXTRAS,
+    ACADEMICS;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');
