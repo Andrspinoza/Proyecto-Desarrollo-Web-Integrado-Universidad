@@ -1,0 +1,20 @@
+node-ip: {{ wg_ip }}
+flannel-iface: wg0
+kubelet-arg:
+  - "system-reserved=cpu=300m,memory=512Mi"
+  - "kube-reserved=cpu=200m,memory=512Mi"
+  - "eviction-hard=memory.available<300Mi,nodefs.available<10%"
+  - "max-pods=60"
+{% if k3s_role == 'server' %}
+advertise-address: {{ wg_ip }}
+tls-san:
+  - {{ ansible_host }}
+  - {{ wg_ip }}
+write-kubeconfig-mode: "0600"
+etcd-arg:
+  - "heartbeat-interval=500"
+  - "election-timeout=5000"
+  - "quota-backend-bytes=2147483648"
+etcd-snapshot-schedule-cron: "0 */6 * * *"
+etcd-snapshot-retention: 12
+{% endif %}
