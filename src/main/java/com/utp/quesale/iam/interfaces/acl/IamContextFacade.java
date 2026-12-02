@@ -13,4 +13,8 @@ public interface IamContextFacade {
     default boolean isEmailVerificationRequired() {
         return false;
     }
+
+    default boolean isDeactivated(Long studentId) {
+        return false;
+    }
 }

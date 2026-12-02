@@ -1,9 +1,11 @@
 package com.utp.quesale.iam.application.acl;
 
 import com.utp.quesale.iam.domain.aggregates.University;
+import com.utp.quesale.iam.domain.repositories.AccountDeletionRepository;
 import com.utp.quesale.iam.domain.repositories.EmailVerificationRepository;
 import com.utp.quesale.iam.domain.repositories.UniversityRepository;
 import com.utp.quesale.iam.interfaces.acl.IamContextFacade;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -13,13 +15,23 @@ public class IamContextFacadeImpl implements IamContextFacade {
     private final UniversityRepository universityRepository;
     private final EmailVerificationRepository verificationRepository;
     private final boolean verificationRequired;
+    private final AccountDeletionRepository deletionRepository;
 
     public IamContextFacadeImpl(UniversityRepository universityRepository,
                                 EmailVerificationRepository verificationRepository,
-                                @Value("${app.verification.required:false}") boolean verificationRequired) {
+                                boolean verificationRequired) {
+        this(universityRepository, verificationRepository, verificationRequired, null);
+    }
+
+    @Autowired
+    public IamContextFacadeImpl(UniversityRepository universityRepository,
+                                EmailVerificationRepository verificationRepository,
+                                @Value("${app.verification.required:false}") boolean verificationRequired,
+                                AccountDeletionRepository deletionRepository) {
         this.universityRepository = universityRepository;
         this.verificationRepository = verificationRepository;
         this.verificationRequired = verificationRequired;
+        this.deletionRepository = deletionRepository;
     }
 
     @Override
@@ -51,5 +63,11 @@ public class IamContextFacadeImpl implements IamContextFacade {
     @Override
     public boolean isEmailVerificationRequired() {
         return verificationRequired;
+    }
+
+    @Override
+    public boolean isDeactivated(Long studentId) {
+        if (deletionRepository == null || studentId == null || studentId <= 0) return false;
+        return deletionRepository.findPendingByStudentId(studentId).isPresent();
     }
 }

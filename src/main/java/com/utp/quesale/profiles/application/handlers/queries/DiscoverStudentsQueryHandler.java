@@ -34,6 +34,7 @@ public class DiscoverStudentsQueryHandler {
                 .filter(student -> !student.getId().equals(viewerId))
                 .filter(student -> matches(student.getFullName().firstName() + " " + student.getFullName().lastName(), words))
                 .filter(student -> iam.isEmailVerified(student.getId()))
+                .filter(student -> !iam.isDeactivated(student.getId()))
                 .filter(student -> !moderation.isBlocked(viewerId, student.getId()))
                 .sorted(java.util.Comparator.comparing((com.utp.quesale.profiles.domain.aggregates.Student s) ->
                         !normalize(s.getFullName().firstName() + " " + s.getFullName().lastName()).startsWith(words.length == 0 ? "" : words[0])))

@@ -74,6 +74,7 @@ public class RecommendStudentsQueryHandler {
                         && candidate.getProfile().getVisibility() == Visibility.PUBLIC)
                 .filter(candidate -> !related.contains(candidate.getId()))
                 .filter(candidate -> iam.isEmailVerified(candidate.getId()))
+                .filter(candidate -> !iam.isDeactivated(candidate.getId()))
                 .filter(candidate -> !moderation.isBlocked(viewerId, candidate.getId()))
                 .map(candidate -> {
                     boolean sameUniversity = candidate.getUniversityId().equals(viewer.getUniversityId());
