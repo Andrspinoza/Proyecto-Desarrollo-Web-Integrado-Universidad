@@ -4,7 +4,8 @@ import java.util.Locale;
 
 public enum Feature {
     MOMENTS,
-    GAMES;
+    GAMES,
+    MARKETPLACE;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');
