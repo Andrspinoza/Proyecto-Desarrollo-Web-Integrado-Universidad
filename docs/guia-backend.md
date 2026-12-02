@@ -927,6 +927,29 @@ Extras del chat privado, con `FEATURE_CHAT_EXTRAS=true` (apagada por defecto; ap
 
 ---
 
+### 8.14 `academics` — André (D-35)
+
+Repositorio académico por universidad, con `FEATURE_ACADEMICS=true` (apagada por defecto; apagada responde 404).
+
+- **Cursos y profesores**: los agregan los propios estudiantes; si el nombre ya existe (sin importar tildes, mayúsculas ni espacios) se devuelve el existente. **El profesor aparece con su nombre real**, como en la matrícula.
+- **Material**: PDF, JPEG o PNG de hasta 1 MB, reconocido por sus bytes, asociado a un curso y opcionalmente a un profesor; tipos `NOTES`, `SUMMARY`, `SLIDES`, `PRACTICE`, `OTHER`. Quien lo sube puede retirarlo y **no se muestra al público**.
+- **Reseñas de profesores**: calificación y dificultad de 1 a 5, texto de 10 a 500 caracteres, una por persona y profesor. **El autor no se muestra**; queda guardado para los administradores.
+- **Moderación**: filtro de insultos, enlaces, correos y teléfonos, y rechazo de la venta de trabajos resueltos; reportes con motivo (`WRONG_INFO`, `OFFENSIVE`, `PRIVATE_INFO`, `CHEATING`, `SPAM`, `OTHER`); **dos reportes ocultan una reseña y tres un material**; lo de alguien bloqueado no se ve.
+- **Límites conocidos**: sin rol de administrador para revisar lo oculto; no hay verificación de derechos de autor del material.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET/POST | `/academics/courses` | Buscar o agregar cursos |
+| GET/POST | `/academics/professors` | Buscar o agregar profesores |
+| GET | `/academics/professors/{id}` | Promedios y reseñas |
+| POST | `/academics/professors/{id}/reviews` | Reseñar |
+| GET/POST | `/academics/materials` | Listar o compartir material |
+| GET | `/academics/materials/{id}/file` | Descargar |
+| DELETE | `/academics/materials/{id}` | Retirar el mío |
+| POST | `/academics/reports` | Reportar material o reseña |
+
+---
+
 ## 9. Secuencia de commits
 
 Regla general y punto de control: sección 6 del `AGENTS.md` raíz. Aquí está **el orden**.
@@ -1123,3 +1146,4 @@ Los pasos y los límites conocidos están en `infra/README.md`. Responsable: And
 | 2026-12-01 | André | Sección 8.11 `marketplace` (D-31) | Mercado entre estudiantes detrás de bandera |
 | 2026-12-01 | André | Sección 8.12 `confessions` (D-33) | Muro anónimo detrás de bandera |
 | 2026-12-02 | André | Sección 8.13 `chatextras` (D-34) | Extras del chat detrás de bandera |
+| 2026-12-02 | André | Sección 8.14 `academics` (D-35) | Repositorio académico detrás de bandera |
