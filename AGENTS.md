@@ -173,6 +173,7 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-30 | ✅ | Juegos por turnos en el chat (michi, cuatro en línea, ajedrez, salto a la cima) con bandera `FEATURE_GAMES`; el servidor valida cada jugada por el WebSocket existente y el puntaje de salto a la cima lo manda el cliente (límite conocido) | Romper el hielo entre conexiones |
 | D-31 | ✅ | Mercado entre estudiantes de la misma universidad (libros, calculadoras, batas, cuartos, clases) con bandera `FEATURE_MARKETPLACE`; filtro de contenido, bloqueo, reportes y ocultado automático con tres reportes desde el primer día | Compraventa segura dentro del campus |
 | D-32 | ✅ | Las solicitudes de conexión recibidas muestran siempre quién las envió; Premium no bloquea funciones básicas (a lo sumo limita cantidades). `PREMIUM_ADMIRERS_LOCKED` queda en `false` por defecto | Quien envía una solicitud espera que la otra persona vea quién fue |
+| D-33 | ✅ | Confesiones: muro anónimo por universidad con bandera `FEATURE_CONFESSIONS`; el autor nunca se expone (puede revelarse al responder), filtro de seguridad, límite de 3 por día y ocultado automático con 2 reportes | Socializar con anonimato y moderación fuerte |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
@@ -509,3 +510,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-12-01 | André | D-30 | Juegos del chat detrás de bandera |
 | 2026-12-01 | André | D-31 | Mercado detrás de bandera |
 | 2026-12-01 | André | D-25 reemplazada por D-32: las solicitudes recibidas se ven completas para todos | Pedido de André: Premium no bloquea lo básico |
+| 2026-12-01 | André | D-33 | Confesiones detrás de bandera |

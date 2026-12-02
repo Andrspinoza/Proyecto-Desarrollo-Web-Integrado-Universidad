@@ -881,6 +881,27 @@ Compraventa entre estudiantes de la misma universidad, con `FEATURE_MARKETPLACE=
 
 ---
 
+### 8.12 `confessions` — André (D-33)
+
+Muro anónimo por universidad, con `FEATURE_CONFESSIONS=true` (apagada por defecto; apagada responde 404).
+
+- **`Confession`**: de 10 a 500 caracteres, hasta 3 por día por persona. El autor se guarda solo para poder retirarla y contar el límite: **ningún endpoint lo devuelve**.
+- **Respuestas** anónimas de hasta 300 caracteres; solo el autor de la confesión puede usar `reveal=true` para mostrar su nombre en esa respuesta.
+- **Moderación fuerte**: filtro que rechaza insultos, discriminación, enlaces, correos, cuentas y teléfonos; reportes con motivo para confesiones y respuestas, y con **dos reportes distintos se ocultan**; quien bloquea o es bloqueado no ve lo del otro.
+- **Límite conocido**: sin rol de administrador para revisar lo oculto, y el filtro es una lista de palabras (puede dejar pasar variantes o bloquear palabras legítimas).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/confessions` | Publicar |
+| GET | `/confessions` | Muro de mi universidad |
+| GET | `/confessions/{id}` | Ver con sus respuestas |
+| DELETE | `/confessions/{id}` | Retirar la mía |
+| POST | `/confessions/{id}/replies` | Responder (`reveal` solo para el autor) |
+| POST | `/confessions/{id}/reports` | Reportar |
+| POST | `/confessions/replies/{replyId}/reports` | Reportar una respuesta |
+
+---
+
 ## 9. Secuencia de commits
 
 Regla general y punto de control: sección 6 del `AGENTS.md` raíz. Aquí está **el orden**.
@@ -1075,3 +1096,4 @@ Los pasos y los límites conocidos están en `infra/README.md`. Responsable: And
 | 2026-12-01 | André | Sección 8.9 `moments` (D-29) | Historias de 24 horas detrás de bandera |
 | 2026-12-01 | André | Sección 8.10 `games` (D-30) | Juegos del chat detrás de bandera |
 | 2026-12-01 | André | Sección 8.11 `marketplace` (D-31) | Mercado entre estudiantes detrás de bandera |
+| 2026-12-01 | André | Sección 8.12 `confessions` (D-33) | Muro anónimo detrás de bandera |
