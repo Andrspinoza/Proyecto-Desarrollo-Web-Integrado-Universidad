@@ -902,6 +902,31 @@ Muro anónimo por universidad, con `FEATURE_CONFESSIONS=true` (apagada por defec
 
 ---
 
+### 8.13 `chatextras` — André (D-34)
+
+Extras del chat privado, con `FEATURE_CHAT_EXTRAS=true` (apagada por defecto; apagada responde 404). Solo entre conexiones aceptadas y sin bloqueo.
+
+- **Stickers**: doce del catálogo fijo (`GET /chat-extras/catalog`).
+- **Notas de voz**: audio WebM, Ogg, MP4, WAV o MP3 de hasta 1 MB, reconocido por sus bytes; la escuchan los dos participantes.
+- **Fotos de una sola vista**: JPEG, PNG o WebP de hasta 1 MB; solo quien la recibe la abre, una vez, y al abrirla **los bytes se borran de la base** (queda solo la fecha en que se vio) y se avisa al remitente. El remitente no puede verla de nuevo.
+- **Reacciones**: seis (`like`, `love`, `laugh`, `wow`, `sad`, `fire`), una por persona y mensaje; repetir la misma la quita. Valen para mensajes de texto (consulta la fachada de `messaging`) y para los medios.
+- Todo se entrega en vivo por `/user/queue/chat-extras`.
+- **Límites conocidos**: una foto de una sola vista no impide que el destinatario le haga captura de pantalla; no hay duración máxima de audio más allá del tamaño de 1 MB.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/chat-extras/catalog` | Stickers y reacciones |
+| POST | `/chat-extras/stickers` | Enviar un sticker |
+| POST | `/chat-extras/voice` | Enviar una nota de voz |
+| POST | `/chat-extras/photos` | Enviar una foto de una vista |
+| GET | `/chat-extras/conversations/{otherId}` | Medios de la conversación |
+| GET | `/chat-extras/media/{id}/audio` | Escuchar |
+| POST | `/chat-extras/media/{id}/open` | Abrir la foto (una vez) |
+| PUT | `/chat-extras/reactions` | Reaccionar o quitar |
+| GET | `/chat-extras/reactions?target=&ids=` | Consultar reacciones |
+
+---
+
 ## 9. Secuencia de commits
 
 Regla general y punto de control: sección 6 del `AGENTS.md` raíz. Aquí está **el orden**.
@@ -1097,3 +1122,4 @@ Los pasos y los límites conocidos están en `infra/README.md`. Responsable: And
 | 2026-12-01 | André | Sección 8.10 `games` (D-30) | Juegos del chat detrás de bandera |
 | 2026-12-01 | André | Sección 8.11 `marketplace` (D-31) | Mercado entre estudiantes detrás de bandera |
 | 2026-12-01 | André | Sección 8.12 `confessions` (D-33) | Muro anónimo detrás de bandera |
+| 2026-12-02 | André | Sección 8.13 `chatextras` (D-34) | Extras del chat detrás de bandera |
