@@ -860,6 +860,27 @@ Juegos por turnos en el chat privado, con `FEATURE_GAMES=true` (apagada por defe
 
 ---
 
+### 8.11 `marketplace` — André (D-31)
+
+Compraventa entre estudiantes de la misma universidad, con `FEATURE_MARKETPLACE=true` (apagada por defecto; apagada responde 404).
+
+- **`Listing`**: `BOOK`, `CALCULATOR`, `LAB_COAT`, `ROOM` o `CLASS`; título de 3 a 80 caracteres, descripción de hasta 1000, precio en céntimos de sol (0 a 10 000 000). Hasta 20 activas por vendedor. Estados: `ACTIVE`, `SOLD`, `REMOVED` y `HIDDEN`.
+- **Moderación desde el inicio**: filtro de contenido prohibido al publicar (drogas, armas, tesis o exámenes hechos, apuestas, contenido sexual; sin importar tildes ni mayúsculas); quien bloquea o es bloqueado no ve las publicaciones del otro; reportes con motivo (`SCAM`, `PROHIBITED_ITEM`, `INAPPROPRIATE`, `SPAM`, `OTHER`), uno por persona, y con **tres reportes distintos la publicación pasa a `HIDDEN`**.
+- Solo ven lo de su universidad. El vendedor siempre ve las suyas.
+- **Límites conocidos**: sin fotos todavía; no existe un rol de administrador para revisar o restituir lo oculto (hoy queda oculto hasta que lo resuelva el equipo en la base de datos); el contacto es por el perfil y el chat de conexiones, el mercado no abre chats por sí mismo.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/listings` | Publicar |
+| GET | `/listings?category=&q=` | Activas de mi universidad |
+| GET | `/listings/mine` | Mis publicaciones |
+| GET | `/listings/{id}` | Ver una |
+| PATCH | `/listings/{id}/sold` | Marcar vendida |
+| DELETE | `/listings/{id}` | Retirar |
+| POST | `/listings/{id}/reports` | Reportar |
+
+---
+
 ## 9. Secuencia de commits
 
 Regla general y punto de control: sección 6 del `AGENTS.md` raíz. Aquí está **el orden**.
@@ -1053,3 +1074,4 @@ Los pasos y los límites conocidos están en `infra/README.md`. Responsable: And
 | 2026-10-22 | Ubes · Copilot | `00-setup` prepara UTP, UPC, tres estudiantes UTP, uno UPC, intereses y habilidades; no crea cuentas | Account se recortó de esta entrega; indicación de André |
 | 2026-12-01 | André | Sección 8.9 `moments` (D-29) | Historias de 24 horas detrás de bandera |
 | 2026-12-01 | André | Sección 8.10 `games` (D-30) | Juegos del chat detrás de bandera |
+| 2026-12-01 | André | Sección 8.11 `marketplace` (D-31) | Mercado entre estudiantes detrás de bandera |
