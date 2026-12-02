@@ -841,6 +841,25 @@ Historias de 24 horas, con `FEATURE_MOMENTS=true` (apagada por defecto; apagada 
 
 ---
 
+### 8.10 `games` — André (D-30)
+
+Juegos por turnos en el chat privado, con `FEATURE_GAMES=true` (apagada por defecto; apagada responde 404).
+
+- **`Game`**: dos estudiantes con conexión aceptada y sin bloqueo; quien invita mueve primero; solo mueve quien tiene el turno y el servidor valida cada jugada (`GameRules` por tipo). Una partida activa por pareja y por juego.
+- Tipos: `TIC_TAC_TOE` (celda 0-8), `CONNECT_FOUR` (columna 0-6), `CHESS` (FEN, jugadas `e2e4` o `e7e8q`; mate, ahogado, 50 jugadas y material insuficiente; sin triple repetición) y `SUMMIT_JUMP` (cada uno juega una vez y gana el puntaje mayor).
+- **Límite conocido de `SUMMIT_JUMP`**: el puntaje lo calcula el navegador y lo manda el cliente; el servidor solo acota 0 a 1 000 000, así que un cliente manipulado puede mentir.
+- Cada cambio se empuja a los dos jugadores por `/user/queue/games`, con sus jugadas legales solo si les toca.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/games` | Invitar a una conexión (`opponentId`, `type`) |
+| GET | `/games?with={id}` | Mis partidas recientes con esa persona |
+| GET | `/games/{id}` | Ver una partida |
+| POST | `/games/{id}/moves` | Jugar mi turno (`move`) |
+| POST | `/games/{id}/forfeit` | Rendirme |
+
+---
+
 ## 9. Secuencia de commits
 
 Regla general y punto de control: sección 6 del `AGENTS.md` raíz. Aquí está **el orden**.
@@ -1033,3 +1052,4 @@ Los pasos y los límites conocidos están en `infra/README.md`. Responsable: And
 | 2026-10-21 | Jesús · Codex | La regla de universidad de `meetups` se valida en la capa de aplicación al solicitar, invitar y aceptar invitaciones | Feedback de André en el PR #32; `ProfilesContextFacade` ya permite aplicar la regla |
 | 2026-10-22 | Ubes · Copilot | `00-setup` prepara UTP, UPC, tres estudiantes UTP, uno UPC, intereses y habilidades; no crea cuentas | Account se recortó de esta entrega; indicación de André |
 | 2026-12-01 | André | Sección 8.9 `moments` (D-29) | Historias de 24 horas detrás de bandera |
+| 2026-12-01 | André | Sección 8.10 `games` (D-30) | Juegos del chat detrás de bandera |
