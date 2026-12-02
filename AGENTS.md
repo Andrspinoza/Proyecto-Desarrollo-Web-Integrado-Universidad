@@ -170,6 +170,7 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-28 | ✅ | Culqi: prepago de 30 días (tarjeta o Yape); Campus S/ 5; llaves solo en el servidor | Cobro real |
 | D-25 | ✅ | En FREE las solicitudes recibidas se ven solo como número y miniaturas de 10 px; pedir a quien ya te pidió es match. `PREMIUM_ADMIRERS_LOCKED=false` lo apaga | Modelo freemium |
 | D-29 | ✅ | Funciones nuevas con bandera apagada (`FEATURE_<NOMBRE>`, `GET /features`) y eventos PostHog. Momentos: historias de 24 h, foto o texto, las de conexiones primero, el autor ve quién la vio, bloqueados no la ven | Medir cuál se usa más |
+| D-30 | ✅ | Juegos por turnos en el chat (michi, cuatro en línea, ajedrez, salto a la cima) con bandera `FEATURE_GAMES`; el servidor valida cada jugada por el WebSocket existente y el puntaje de salto a la cima lo manda el cliente (límite conocido) | Romper el hielo entre conexiones |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
@@ -503,3 +504,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-11-29 | André | D-23 (PostHog), D-24 (preferencia de género) y D-25 (admiradores) | Medir el uso y filtrar Descubrir |
 | 2026-11-30 | André | D-26 a D-28 | Correo, socializar, pagos |
 | 2026-12-01 | André | D-29 | Momentos detrás de bandera |
+| 2026-12-01 | André | D-30 | Juegos del chat detrás de bandera |
