@@ -22,7 +22,7 @@ Solo André edita este archivo, en el último commit de cada PR.
 | Verificación con código de 6 dígitos | ✅ | #64 | El correo trae un código, sin enlaces; vence en 15 min, 5 intentos y solo vale el último; `confirm` recibe `email` y `code` y tiene límite por dirección (D-26) |
 | Catálogo de universidades | ✅ | #49 | UTP, UPC, UTEC, Ulima, USIL, UPN y PUCP, un dominio de correo por universidad; sembrado con `SEED_UNIVERSITIES=true` |
 | Eliminar cuenta (D-36) | 🔨 | #82 | Con contraseña desactiva y borra a los 30 días (cancelable); «Eliminar ahora» con código y `ELIMINAR`; cada contexto borra lo suyo y `students` queda anonimizado; bandera `FEATURE_ACCOUNT_DELETION` |
-| Términos y privacidad (D-37) | 🔨 | #82 | Versión aceptada en `auth_accounts`; `GET/POST /legal/terms`; edad mínima 18 años |
+| Términos y privacidad (D-37) | 🔨 | #82 | Versión aceptada en `auth_accounts`; `GET/POST /legal/terms`; fecha de nacimiento obligatoria al registrarse (16+) |
 
 **Siguiente paso:** probar #82 con la copia de producción en `quesale-prueba` y desplegar con `FEATURE_ACCOUNT_DELETION=true` junto con el frontend
 
