@@ -17,9 +17,16 @@ configMapGenerator:
       - MYSQL_USER=quesale
       - SPRING_JPA_SHOW_SQL=false
       - EMAIL_VERIFICATION_REQUIRED=true
-      - SPRING_MAIL_HOST=smtp.resend.com
+      - SEED_UNIVERSITIES=true
+      - SPRING_MAIL_HOST=smtp-relay.brevo.com
       - SPRING_MAIL_PORT=587
-      - SPRING_MAIL_USERNAME=resend
+      - WS_RELAY_HOST=rabbitmq
+      - FEATURE_MOMENTS=true
+      - FEATURE_GAMES=true
+      - FEATURE_MARKETPLACE=true
+      - FEATURE_CONFESSIONS=true
+      - FEATURE_CHAT_EXTRAS=true
+      - FEATURE_ACADEMICS=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
 secretGenerator:
