@@ -820,6 +820,27 @@ sigue siendo la vía para enviar, guardar y consultar el historial.
 
 ---
 
+### 8.9 `moments` — André (D-29)
+
+Historias de 24 horas, con `FEATURE_MOMENTS=true` (apagada por defecto; apagada responde 404).
+
+- **`Moment`**: `authorId`, texto de hasta 280 caracteres y/o foto (JPEG, PNG o WebP de hasta 1 MB, tipo verificado por los bytes), `expiresAt` = creación + 24 h. Máximo 10 activos por autor.
+- **`MomentView`**: quién la vio y cuántas veces; una vista nueva cuenta si pasaron 10 minutos desde la anterior. La vista del autor no cuenta.
+- Un estudiante bloqueado no la ve, no registra vista ni descarga la foto (404). El feed pone primero las mías, luego las de conexiones aceptadas.
+- Una tarea cada hora borra los momentos vencidos con sus fotos y vistas.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/moments` | Publicar (multipart: `text` y/o `file`) |
+| GET | `/moments` | Feed de momentos activos |
+| GET | `/moments/{id}/photo` | Foto del momento |
+| POST | `/moments/{id}/views` | Registrar que lo vi |
+| GET | `/moments/{id}/viewers` | Solo el autor: quién lo vio y cuántas veces |
+| DELETE | `/moments/{id}` | Borrar el mío |
+| GET | `/features` | Funciones nuevas encendidas o apagadas |
+
+---
+
 ## 9. Secuencia de commits
 
 Regla general y punto de control: sección 6 del `AGENTS.md` raíz. Aquí está **el orden**.
@@ -1011,3 +1032,4 @@ Los pasos y los límites conocidos están en `infra/README.md`. Responsable: And
 | 2026-10-19 | André · Claude Code | Árbol de la sección 3 y regla «Entre contextos» alineados con la capa de aplicación CQRS (`application/commands`, `queries`, `dtos`, `assemblers`, `handlers`); se quitó `application/internal` y `domain/commands`/`queries` | La sección 4 ya describía CQRS pero el árbol conservaba la estructura anterior; lo detectó el agente de Fernando |
 | 2026-10-21 | Jesús · Codex | La regla de universidad de `meetups` se valida en la capa de aplicación al solicitar, invitar y aceptar invitaciones | Feedback de André en el PR #32; `ProfilesContextFacade` ya permite aplicar la regla |
 | 2026-10-22 | Ubes · Copilot | `00-setup` prepara UTP, UPC, tres estudiantes UTP, uno UPC, intereses y habilidades; no crea cuentas | Account se recortó de esta entrega; indicación de André |
+| 2026-12-01 | André | Sección 8.9 `moments` (D-29) | Historias de 24 horas detrás de bandera |

@@ -13,6 +13,10 @@ public interface ProfilesContextFacade {
         return Optional.empty();
     }
 
+    default Optional<String> photoKeyOfStudent(Long studentId) {
+        return Optional.empty();
+    }
+
     default Optional<byte[]> photoOfStudent(Long studentId) {
         return Optional.empty();
     }

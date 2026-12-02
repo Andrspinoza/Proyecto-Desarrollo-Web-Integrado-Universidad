@@ -43,6 +43,12 @@ public class ProfilesContextFacadeImpl implements ProfilesContextFacade {
     }
 
     @Override
+    public Optional<String> photoKeyOfStudent(Long studentId) {
+        if (studentId == null || studentId <= 0) return Optional.empty();
+        return Optional.ofNullable(photos.findKeysByStudentIds(List.of(studentId)).get(studentId));
+    }
+
+    @Override
     public Optional<byte[]> photoOfStudent(Long studentId) {
         if (studentId == null || studentId <= 0) return Optional.empty();
         String key = photos.findKeysByStudentIds(List.of(studentId)).get(studentId);
