@@ -175,6 +175,7 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-32 | ✅ | Las solicitudes de conexión recibidas muestran siempre quién las envió; Premium no bloquea funciones básicas (a lo sumo limita cantidades). `PREMIUM_ADMIRERS_LOCKED` queda en `false` por defecto | Quien envía una solicitud espera que la otra persona vea quién fue |
 | D-33 | ✅ | Confesiones: muro anónimo por universidad con bandera `FEATURE_CONFESSIONS`; el autor nunca se expone (puede revelarse al responder), filtro de seguridad, límite de 3 por día y ocultado automático con 2 reportes | Socializar con anonimato y moderación fuerte |
 | D-34 | ✅ | Extras del chat (stickers, notas de voz, fotos de una sola vista y reacciones) con bandera `FEATURE_CHAT_EXTRAS`; la foto de una vista borra sus bytes al abrirse y todo exige conexión aceptada sin bloqueo | Chat más expresivo |
+| D-35 | ✅ | Repositorio académico (material por universidad, curso y profesor, y reseñas de profesores) con bandera `FEATURE_ACADEMICS`; el profesor se muestra con su nombre real, el autor de la reseña y quien sube material no se muestran (quedan para administradores); filtro, reportes y ocultado automático | Pedido de André: los profesores ya son públicos en la matrícula y en grupos de recomendación |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
@@ -513,3 +514,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 | 2026-12-01 | André | D-25 reemplazada por D-32: las solicitudes recibidas se ven completas para todos | Pedido de André: Premium no bloquea lo básico |
 | 2026-12-01 | André | D-33 | Confesiones detrás de bandera |
 | 2026-12-02 | André | D-34 | Extras del chat detrás de bandera |
+| 2026-12-02 | André | D-35 | Repositorio académico detrás de bandera |
