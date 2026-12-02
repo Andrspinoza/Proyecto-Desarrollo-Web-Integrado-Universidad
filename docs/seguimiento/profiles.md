@@ -25,7 +25,8 @@ Solo Fernando edita este archivo, en el último commit de cada PR.
 | Sembrado de catálogos | ✅ | #51 | 25 intereses y 10 habilidades con `SEED_UNIVERSITIES=true` |
 | Foto de perfil | ✅ | #52 | `PUT /students/me/photo` (JPEG, PNG o WebP de hasta 1 MB, tipo verificado por los bytes), `DELETE` y `GET /photos/{clave}` pública con clave aleatoria; se guarda en la base (tabla `student_photos`) y sale en `photoUrl` |
 | Endpoints de catálogos | En PR de catálogos | PR #36 | Resources, assemblers y controllers POST/GET de intereses y habilidades; diez pruebas HTTP. Creación con X-Student-Id como administrador provisional, sin validación de rol hasta Account y JWT |
+| Fecha de nacimiento y modo menor (D-38) | 🔨 | #82 | `students.birth_date` obligatoria al registrarse (16+) y fija; `GET /students/me/age` y `PUT /students/me/birth-date` para cuentas antiguas; de 16 a 17 años, Descubrir, perfil, conexiones y salidas sociales solo con su grupo de edad |
 
 **Siguiente paso:** paginar el listado de estudiantes (hoy se filtra en memoria) y validar el cálculo con datos reales
 
-**Última actualización:** 2026-11-30 · André
+**Última actualización:** 2026-12-02 · André

@@ -36,7 +36,7 @@ class StudentPhotoIntegrationTest {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
         var university = universities.save(new University("Foto U", new EmailDomain("foto.edu")));
         mvc.perform(post("/api/v1/students").contentType("application/json").content(
-                "{\"universityId\":" + university.getId() + ",\"email\":\"ana@foto.edu\",\"firstName\":\"Ana\",\"lastName\":\"Perez\"}"))
+                "{\"universityId\":" + university.getId() + ",\"email\":\"ana@foto.edu\",\"firstName\":\"Ana\",\"lastName\":\"Perez\",\"birthDate\":\"2004-05-10\"}"))
                 .andExpect(status().isCreated());
 
         mvc.perform(get("/api/v1/students/me").header("X-Student-Id", 1)).andExpect(jsonPath("$.photoUrl").doesNotExist());

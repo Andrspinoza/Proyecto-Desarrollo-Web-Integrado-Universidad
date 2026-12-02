@@ -11,6 +11,7 @@ Code, Gemini/Antigravity, GitHub Copilot u otro) que trabajen en este repositori
 | Archivo | Qué regula |
 |---|---|
 | `AGENTS.md` (este) | Producto, decisiones, **estado actual y quién sigue**, preguntas frecuentes, equipo, git, commits, orden de trabajo, calendario |
+| [`docs/registro-de-cambios.md`](docs/registro-de-cambios.md) | Historial de cambios de las reglas y decisiones |
 | [`docs/guia-backend.md`](docs/guia-backend.md) | Guía técnica: molde del profesor, capas, contextos, endpoints, pruebas, base de datos, guion de exposición |
 | `docs/seguimiento/<modulo>.md` | Avance de cada módulo: bloques hechos, PR y siguiente paso |
 
@@ -176,6 +177,9 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-33 | ✅ | Confesiones: muro anónimo por universidad con bandera `FEATURE_CONFESSIONS`; el autor nunca se expone (puede revelarse al responder), filtro de seguridad, límite de 3 por día y ocultado automático con 2 reportes | Socializar con anonimato y moderación fuerte |
 | D-34 | ✅ | Extras del chat (stickers, notas de voz, fotos de una sola vista y reacciones) con bandera `FEATURE_CHAT_EXTRAS`; la foto de una vista borra sus bytes al abrirse y todo exige conexión aceptada sin bloqueo | Chat más expresivo |
 | D-35 | ✅ | Repositorio académico (material por universidad, curso y profesor, y reseñas de profesores) con bandera `FEATURE_ACADEMICS`; el profesor se muestra con su nombre real, el autor de la reseña y quien sube material no se muestran (quedan para administradores); filtro, reportes y ocultado automático | Pedido de André: los profesores ya son públicos en la matrícula y en grupos de recomendación |
+| D-36 | ✅ | Eliminar cuenta con `FEATURE_ACCOUNT_DELETION`: con contraseña, desactiva y borra a los 30 días (cancelable al entrar) o al instante con código al correo y la palabra `ELIMINAR`. Cada contexto borra lo suyo; `students` queda anonimizado y se conservan los pagos | Ley 29733 |
+| D-37 | ✅ | Términos y privacidad versionados: aceptación obligatoria al registrarse y al entrar si cambia la versión | Ley 29733 |
+| D-38 | ✅ | Desde 16 años, con fecha de nacimiento obligatoria al registrarse y sin poder cambiarla; de 16 a 17 años, modo menor: Descubrir, perfiles, conexiones y salidas sociales solo con su mismo grupo de edad, sin preferencia romántica | Universitarios menores de edad y su protección |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
@@ -388,13 +392,10 @@ crear, obtener y listar → una o dos acciones clave.
 
 | Fecha | Meta |
 |---|---|
-| **Dom 11 – Lun 12-oct** | André: B0 en `main`; luego B1. Todos traen `main` y arrancan su dominio con tests |
-| Mar 13 – Mié 14 | Fernando: B2. Dominio y tests de todos en `main`; persistencia de `iam` y `profiles` |
-| **Jue 15-oct, 4 p. m.** | **Avance** ante el profesor (base: lo que le gustó de la demo). En clase enseña la **capa de aplicación** |
-| Vie 16 – Mié 21 | Persistencia con test H2 de todos los agregados, endpoints, capa de aplicación según el profesor, colecciones Postman, EER Diagram y diccionario |
+| Jue 15-oct | Avance ante el profesor; clase de la capa de aplicación |
 | **Jue 22-oct (semana 11)** | **Entrega APF2 (20%)** — tag `v0.2.0` |
-| Hecho (19-nov) | JWT reemplaza `X-Student-Id` (D-22) |
-| Semana 11 en adelante | Frontend Angular + SCSS en su propio repositorio (D-15) |
+| 19-nov | JWT reemplaza `X-Student-Id` (D-22) |
+| Semana 11 en adelante | Frontend Angular en su propio repositorio (D-15) |
 
 ---
 
@@ -422,7 +423,7 @@ persona**, no de la IA.
 Habrá correcciones: decisiones nuevas, cambios de rumbo y, sobre todo, el feedback del profesor.
 
 - **Cualquier agente que cambie una regla, una decisión o el modelo** edita `AGENTS.md` o la
-  guía y agrega una fila a su **Registro de cambios**.
+  guía y agrega una fila a [`docs/registro-de-cambios.md`](docs/registro-de-cambios.md).
 - Ese cambio es **un commit propio**: `docs(agents): reemplazar D-16 por autenticacion JWT`.
 - La **tabla de estado (sección 2)** se actualiza cuando se fusiona una pieza B.
 - **Código y documentación nunca se contradicen.** Si un PR implementa algo distinto a lo
@@ -492,26 +493,4 @@ Se llena después de cada revisión. Cada observación genera una tarea o un cam
 
 ## 15. Registro de cambios
 
-| Fecha | Quién (persona · agente) | Cambio | Motivo |
-|---|---|---|---|
-| 2026-10-08 | André · Claude Code | Versión inicial de las reglas generales | Inicio del desarrollo del backend para el APF2 |
-| 2026-10-11 | André · Claude Code | Repo solo de API con Maven en la raíz (D-15 reemplaza D-11); `X-Student-Id` (D-16 reemplaza D-04); tests H2 (D-14); D-03 pendiente; D-05 decidida; guía técnica movida a `docs/guia-backend.md` | Indicaciones del profesor del 8 y 11-oct; límite de 32 KB de Codex |
-| 2026-10-11 | André · Claude Code | B0 y B1 marcadas como entregadas en la tabla de estado; Fernando puede empezar B2 | PR #2 fusionado; B1 en el PR siguiente |
-| 2026-10-15 | André · Claude Code | Indicaciones del profesor del 15-oct en la sección 13: CQRS, varios contextos delimitados, Swagger y criterio de evaluación | Clase y conversación con el profesor del 15-oct |
-| 2026-10-15 | André · Claude Code | D-17: chat en tiempo real por WebSocket (STOMP) y su contrato en la guía, 8.6 | El diseño de `messaging` solo contemplaba REST; un chat debe entregar al instante |
-| 2026-10-19 | André · Claude Code | B5 entregada: capa de aplicación de `iam` como modelo; D-03 y la pregunta frecuente de la capa de aplicación actualizadas; panel y guía (sección 4) apuntan a `iam` | La capa de aplicación de cada módulo se copia de `iam` |
-| 2026-10-16 | André · Claude Code | Sección 2 sin tablas de estado: el estado vive solo en `docs/seguimiento/README.md`; D-03 decidida con la estructura CQRS; piezas B5 a B7 | Evitar dos fuentes de estado que se contradigan; PR #4, #5 y #7 fusionados |
-| 2026-10-15 | André · Claude Code | Reglas para partir el trabajo en PR («Punto de PR») y archivos `docs/seguimiento/<modulo>.md` | Los agentes no sabían dónde cortar un PR y el avance solo constaba en commits y PR, ilegibles sin `gh` |
-| 2026-10-21 | André · Claude Code | Lista «Antes de abrir el PR: errores frecuentes» en la sección 6 y recordatorio en la plantilla de PR de listar todos los commits | Errores repetidos en los PR del equipo (commits que no compilan solos, descripciones desactualizadas, seguimiento sin número de PR, plantilla incompleta) |
-| 2026-10-21 | André · Claude Code | Punto 11 de «Antes de abrir el PR»: `ApplicationStartupTest` arranca la aplicación completa en `./mvnw test` | `main` quedó sin arrancar por una fachada sin implementación (PR #28) y los tests con repositorios falsos no lo detectaron |
-| 2026-11-18 | André | D-18 (verificación de correo), D-19 (llamadas WebRTC), D-20 (despliegue en Contabo con K3s; reemplaza el hosting de D-09) y D-21 (aviso de match). `IamContextFacade` suma `isEmailVerified` e `isEmailVerificationRequired`; `ProfilesContextFacade` suma `firstNameOfStudent`; `Student` emite `StudentRegisteredEvent` | Requisitos del producto para el APF3 y despliegue del equipo |
-| 2026-11-19 | André | D-16 reemplazada por D-22 (JWT): login, filtro HTTP y autorización STOMP; páginas de prueba con inicio de sesión | PR #42 fusionado; `calls` y `notifications` sobre JWT |
-| 2026-11-29 | André | D-23 (PostHog), D-24 (preferencia de género) y D-25 (admiradores) | Medir el uso y filtrar Descubrir |
-| 2026-11-30 | André | D-26 a D-28 | Correo, socializar, pagos |
-| 2026-12-01 | André | D-29 | Momentos detrás de bandera |
-| 2026-12-01 | André | D-30 | Juegos del chat detrás de bandera |
-| 2026-12-01 | André | D-31 | Mercado detrás de bandera |
-| 2026-12-01 | André | D-25 reemplazada por D-32: las solicitudes recibidas se ven completas para todos | Pedido de André: Premium no bloquea lo básico |
-| 2026-12-01 | André | D-33 | Confesiones detrás de bandera |
-| 2026-12-02 | André | D-34 | Extras del chat detrás de bandera |
-| 2026-12-02 | André | D-35 | Repositorio académico detrás de bandera |
+Vive en [`docs/registro-de-cambios.md`](docs/registro-de-cambios.md) para que este archivo quede por debajo de 32 KB. Cada cambio de regla, decisión o modelo agrega allí su fila.

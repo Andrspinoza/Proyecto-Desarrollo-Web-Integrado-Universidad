@@ -53,6 +53,10 @@ public class ConnectionCommandHandler {
             throw new ConnectionOperationForbiddenException(
                     "Connections are only allowed between students of the same university");
         }
+        if (profiles.differentAgeGroups(command.requesterId(), command.recipientId())) {
+            throw new ConnectionOperationForbiddenException(
+                    "Connections between minors and adults are not allowed");
+        }
         if (moderation.isBlocked(command.requesterId(), command.recipientId())) {
             throw new ConnectionOperationForbiddenException(
                     "A connection cannot be requested between blocked students");

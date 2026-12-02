@@ -8,6 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 @Transactional(readOnly = true)
@@ -18,15 +22,25 @@ public class DiscoverStudentsQueryHandler {
 
     public record Result(Long id, String firstName, String lastName) {}
 
+    private final Clock clock;
+
     public DiscoverStudentsQueryHandler(StudentRepository students, ModerationContextFacade moderation, IamContextFacade iam) {
+        this(students, moderation, iam, Clock.systemUTC());
+    }
+
+    @Autowired
+    public DiscoverStudentsQueryHandler(StudentRepository students, ModerationContextFacade moderation, IamContextFacade iam,
+                                        Clock clock) {
         this.students = students;
         this.moderation = moderation;
         this.iam = iam;
+        this.clock = clock;
     }
 
     public List<Result> handle(Long viewerId, String query) {
         if (viewerId == null || viewerId <= 0) throw new IllegalArgumentException("Student id must be positive");
-        if (!students.existsById(viewerId)) throw new StudentNotFoundException(viewerId);
+        var viewer = students.findById(viewerId).orElseThrow(() -> new StudentNotFoundException(viewerId));
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneId.of("America/Lima"));
         String term = query == null ? "" : query.strip();
         if (term.length() > 100) throw new IllegalArgumentException("Search term is too long");
         String[] words = normalize(term).isEmpty() ? new String[0] : normalize(term).split(" ");
@@ -34,6 +48,8 @@ public class DiscoverStudentsQueryHandler {
                 .filter(student -> !student.getId().equals(viewerId))
                 .filter(student -> matches(student.getFullName().firstName() + " " + student.getFullName().lastName(), words))
                 .filter(student -> iam.isEmailVerified(student.getId()))
+                .filter(student -> !iam.isDeactivated(student.getId()))
+                .filter(student -> student.sameAgeGroupAs(viewer, today))
                 .filter(student -> !moderation.isBlocked(viewerId, student.getId()))
                 .sorted(java.util.Comparator.comparing((com.utp.quesale.profiles.domain.aggregates.Student s) ->
                         !normalize(s.getFullName().firstName() + " " + s.getFullName().lastName()).startsWith(words.length == 0 ? "" : words[0])))

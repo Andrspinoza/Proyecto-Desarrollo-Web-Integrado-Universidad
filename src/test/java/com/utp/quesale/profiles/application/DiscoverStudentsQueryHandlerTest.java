@@ -20,7 +20,7 @@ class DiscoverStudentsQueryHandlerTest {
         var moderation = mock(ModerationContextFacade.class);
         var iam = mock(IamContextFacade.class);
         var viewer = student(1L, 1L, "Andres");
-        when(repository.existsById(1L)).thenReturn(true);
+        when(repository.findById(1L)).thenReturn(java.util.Optional.of(viewer));
         when(repository.findAll()).thenReturn(List.of(viewer, student(2L, 1L, "Maria"),
                 student(3L, 2L, "Maria"), student(4L, 1L, "Maria"), student(5L, 1L, "Maria")));
         when(iam.isEmailVerified(2L)).thenReturn(true);
@@ -35,9 +35,10 @@ class DiscoverStudentsQueryHandlerTest {
         var repository = mock(StudentRepository.class);
         var moderation = mock(ModerationContextFacade.class);
         var iam = mock(IamContextFacade.class);
-        when(repository.existsById(1L)).thenReturn(true);
-        when(repository.findAll()).thenReturn(List.of(student(1L, 1L, "Andres"),
-                new Student(2L, new StudentRecordId(), 1L, "m@uni.edu.pe", new FullName("María Fernanda", "Licas"), Instant.now())));
+        var viewer = student(1L, 1L, "Andres");
+        when(repository.findById(1L)).thenReturn(java.util.Optional.of(viewer));
+        when(repository.findAll()).thenReturn(List.of(viewer,
+                new Student(2L, new StudentRecordId(), 1L, "m@uni.edu.pe", new FullName("María Fernanda", "Licas"), Instant.now(), null, java.time.LocalDate.of(2004, 5, 10))));
         when(iam.isEmailVerified(2L)).thenReturn(true);
         var handler = new DiscoverStudentsQueryHandler(repository, moderation, iam);
         for (String query : List.of("maria fernanda", "MARIA", "licas maria", "  fernanda   licas ")) {
@@ -47,6 +48,6 @@ class DiscoverStudentsQueryHandlerTest {
     }
 
     private Student student(Long id, Long university, String name) {
-        return new Student(id, new StudentRecordId(), university, "a" + id + "@uni.edu.pe", new FullName(name, "Apellido"), Instant.now());
+        return new Student(id, new StudentRecordId(), university, "a" + id + "@uni.edu.pe", new FullName(name, "Apellido"), Instant.now(), null, java.time.LocalDate.of(2004, 5, 10));
     }
 }

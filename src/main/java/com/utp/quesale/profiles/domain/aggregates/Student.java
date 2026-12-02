@@ -13,6 +13,7 @@ import com.utp.quesale.shared.domain.model.aggregates.AbstractDomainAggregateRoo
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.Collection;
 import java.util.Locale;
 
@@ -24,9 +25,16 @@ public class Student extends AbstractDomainAggregateRoot<Student> {
     private final FullName fullName;
     private final Instant createdAt;
     private Profile profile;
+    private LocalDate birthDate;
 
     public Student(Long universityId, String email, FullName fullName) {
         this(null, new StudentRecordId(), universityId, email, fullName, Instant.now());
+    }
+
+    public static Student register(Long universityId, String email, FullName fullName, LocalDate birthDate, LocalDate today) {
+        Student student = new Student(universityId, email, fullName);
+        student.birthDate = validBirthDate(birthDate, today);
+        return student;
     }
 
     public Student(Long id, StudentRecordId recordId, Long universityId,
@@ -50,6 +58,12 @@ public class Student extends AbstractDomainAggregateRoot<Student> {
         this.profile = profile;
     }
 
+    public Student(Long id, StudentRecordId recordId, Long universityId, String email, FullName fullName,
+                   Instant createdAt, Profile profile, LocalDate birthDate) {
+        this(id, recordId, universityId, email, fullName, createdAt, profile);
+        this.birthDate = birthDate;
+    }
+
     public void markAsRegistered() {
         if (id == null) throw new IllegalStateException("Student must be persisted before it is registered");
         registerDomainEvent(new StudentRegisteredEvent(id, email, fullName.firstName(), Instant.now()));
@@ -69,7 +83,7 @@ public class Student extends AbstractDomainAggregateRoot<Student> {
                             Collection<Long> interestIds, Collection<Long> skillIds, LocalDate today) {
         if (profile == null) createProfile(career, cycle, description, visibility);
         else updateProfile(career, cycle, description, visibility);
-        profile.updateDetails(gender, birthDate, campus, today);
+        profile.updateDetails(gender, this.birthDate != null ? this.birthDate : birthDate, campus, today);
         profile.replaceInterests(interestIds);
         profile.replaceSkills(skillIds);
     }
@@ -87,9 +101,37 @@ public class Student extends AbstractDomainAggregateRoot<Student> {
                 || (id != null && id.equals(viewerStudentId)) || connected;
     }
 
+    public void completeBirthDate(LocalDate value, LocalDate today) {
+        if (birthDate != null) throw new IllegalStateException("Birth date cannot be changed");
+        birthDate = validBirthDate(value, today);
+    }
+
+    public LocalDate effectiveBirthDate() {
+        if (birthDate != null) return birthDate;
+        return profile == null ? null : profile.getBirthDate();
+    }
+
+    public boolean isMinorOn(LocalDate today) {
+        LocalDate birth = effectiveBirthDate();
+        return birth == null || Period.between(birth, today).getYears() < Profile.ADULT_AGE;
+    }
+
+    public boolean sameAgeGroupAs(Student other, LocalDate today) {
+        return isMinorOn(today) == other.isMinorOn(today);
+    }
+
     private Profile requireProfile() {
         if (profile == null) throw new IllegalStateException("Student has no profile");
         return profile;
+    }
+
+    private static LocalDate validBirthDate(LocalDate value, LocalDate today) {
+        if (value == null) throw new IllegalArgumentException("Birth date is required");
+        if (!value.isBefore(today)) throw new IllegalArgumentException("Birth date must be in the past");
+        int age = Period.between(value, today).getYears();
+        if (age < Profile.MINIMUM_AGE || age > 100)
+            throw new IllegalArgumentException("Age must be between " + Profile.MINIMUM_AGE + " and 100");
+        return value;
     }
 
     private static String validEmail(String value) {
@@ -107,4 +149,5 @@ public class Student extends AbstractDomainAggregateRoot<Student> {
     public FullName getFullName() { return fullName; }
     public Instant getCreatedAt() { return createdAt; }
     public Profile getProfile() { return profile; }
+    public LocalDate getBirthDate() { return birthDate; }
 }

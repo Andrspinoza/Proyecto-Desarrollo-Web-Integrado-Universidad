@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Set;
 
 public class Profile {
+    public static final int MINIMUM_AGE = 16;
+    public static final int ADULT_AGE = 18;
+
     private static final int MAX_ITEMS = 15;
     private Career career;
     private StudyCycle cycle;
@@ -54,7 +57,7 @@ public class Profile {
         if (birthDate != null) {
             if (!birthDate.isBefore(today)) throw new IllegalArgumentException("Birth date must be in the past");
             int age = Period.between(birthDate, today).getYears();
-            if (age < 16 || age > 100) throw new IllegalArgumentException("Age must be between 16 and 100");
+            if (age < MINIMUM_AGE || age > 100) throw new IllegalArgumentException("Age must be between 16 and 100");
         }
         if (campus != null && campus.strip().length() > 60)
             throw new IllegalArgumentException("Campus must be at most 60 characters");
@@ -84,6 +87,11 @@ public class Profile {
 
     public Integer ageOn(LocalDate today) {
         return birthDate == null ? null : Period.between(birthDate, today).getYears();
+    }
+
+    public boolean isMinorOn(LocalDate today) {
+        Integer age = ageOn(today);
+        return age == null || age < ADULT_AGE;
     }
 
     public void replaceInterests(Collection<Long> ids) {

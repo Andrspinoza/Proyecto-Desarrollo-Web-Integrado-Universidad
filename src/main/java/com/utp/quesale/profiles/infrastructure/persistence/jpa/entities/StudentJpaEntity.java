@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -40,6 +41,9 @@ public class StudentJpaEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
 
     @OneToOne(mappedBy = "student", fetch = FetchType.LAZY,
             cascade = CascadeType.ALL, orphanRemoval = true)

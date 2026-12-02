@@ -11,6 +11,8 @@ import com.utp.quesale.profiles.domain.valueobjects.FullName;
 import com.utp.quesale.shared.domain.events.DomainEventDispatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
 public class CreateStudentCommandHandler {
@@ -27,8 +29,11 @@ public class CreateStudentCommandHandler {
 
     @Transactional
     public StudentDto handle(CreateStudentCommand command) {
-        Student student = new Student(command.universityId(), command.email(),
-                FullName.forNewStudent(command.firstName(), command.lastName()));
+        FullName fullName = FullName.forNewStudent(command.firstName(), command.lastName());
+        Student student = command.birthDate() == null
+                ? new Student(command.universityId(), command.email(), fullName)
+                : Student.register(command.universityId(), command.email(), fullName, command.birthDate(),
+                        LocalDate.now(ZoneId.of("America/Lima")));
         if (!iam.isActiveUniversity(student.getUniversityId()))
             throw new StudentUniversityNotFoundException(student.getUniversityId());
         if (!iam.universityAcceptsEmail(student.getUniversityId(), student.getEmail()))
