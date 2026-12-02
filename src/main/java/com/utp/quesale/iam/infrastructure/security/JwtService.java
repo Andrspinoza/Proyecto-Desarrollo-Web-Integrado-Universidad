@@ -24,6 +24,9 @@ public class JwtService {
         this.enabled = enabled;
     }
     public JwtService(String secret) { this(secret, true); }
+    private java.util.function.LongPredicate accountExists = id -> true;
+    @Autowired(required = false)
+    void useAccounts(AccountJpaRepository accounts) { this.accountExists = accounts::existsByStudentId; }
     @PostConstruct public void validateConfiguration() { if (enabled) ensureKey(); }
     public String issue(Long studentId) {
         ensureKey();
@@ -47,7 +50,7 @@ public class JwtService {
             if (!"quesale-api".equals(claims.getIssuer()) || claims.getExpirationTime() == null
                     || !claims.getExpirationTime().after(new Date())) return null;
             long id = Long.parseLong(claims.getSubject());
-            return id > 0 ? id : null;
+            return id > 0 && accountExists.test(id) ? id : null;
         } catch (Exception e) { return null; }
     }
     private void ensureKey() {
