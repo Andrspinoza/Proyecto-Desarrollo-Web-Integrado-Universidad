@@ -33,7 +33,7 @@ class AuthFlowMySqlTest {
         var university = universities.save(new University("Prueba", new EmailDomain("example.edu")));
         var jwt = new JwtService("a-secret-with-at-least-32-bytes-long");
         var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(new JwtHttpFilter(jwt, true)).build();
-        String registration = "{\"universityId\":" + university.getId() + ",\"email\":\"student@example.edu\",\"password\":\"Password123\",\"firstName\":\"Ana\",\"lastName\":\"Perez\"}";
+        String registration = "{\"universityId\":" + university.getId() + ",\"email\":\"student@example.edu\",\"password\":\"Password123\",\"firstName\":\"Ana\",\"lastName\":\"Perez\",\"birthDate\":\"2004-05-10\"}";
         mvc.perform(post("/api/v1/auth/register").contentType("application/json").content(registration)).andExpect(status().isCreated());
         String login = "{\"email\":\"student@example.edu\",\"password\":\"Password123\"}";
         mvc.perform(post("/api/v1/auth/login").contentType("application/json").content(login)).andExpect(status().isForbidden());

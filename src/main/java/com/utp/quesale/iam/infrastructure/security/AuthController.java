@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Locale;
 
 @Tag(name = "Auth", description = "Registro, inicio de sesión y restablecimiento de contraseña")
@@ -51,7 +52,7 @@ public class AuthController {
     public record Registration(@NotNull @Positive Long universityId, @NotBlank @Email @Size(max=120) String email,
                                @NotBlank @Size(min=8,max=72) String password,
                                @NotBlank @Size(max=60) String firstName, @NotBlank @Size(max=60) String lastName,
-                               Boolean acceptedTerms) {}
+                               @NotNull @Past LocalDate birthDate, Boolean acceptedTerms) {}
     public record Login(@NotBlank @Email @Size(max=120) String email, @NotBlank @Size(max=72) String password) {}
     public record RegistrationResponse(Long studentId, String message) {}
     public record LoginResponse(String accessToken, String tokenType, int expiresIn, Long studentId) {}
@@ -63,7 +64,7 @@ public class AuthController {
         String email = body.email().trim().toLowerCase(Locale.ROOT);
         if (accounts.findByEmailIgnoreCase(email).isPresent())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede registrar esta cuenta");
-        var student = students.handle(new CreateStudentCommand(body.universityId(), email, body.firstName(), body.lastName()));
+        var student = students.handle(new CreateStudentCommand(body.universityId(), email, body.firstName(), body.lastName(), body.birthDate()));
         var account = new AccountEntity(email, passwords.encode(body.password()), student.id());
         if (Boolean.TRUE.equals(body.acceptedTerms())) account.acceptTerms(termsVersion, Instant.now());
         accounts.save(account);

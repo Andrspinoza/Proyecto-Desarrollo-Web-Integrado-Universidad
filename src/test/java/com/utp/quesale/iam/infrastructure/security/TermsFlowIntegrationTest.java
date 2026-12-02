@@ -64,6 +64,6 @@ class TermsFlowIntegrationTest {
 
     private static String body(Long universityId, String email, String extra) {
         return "{\"universityId\":" + universityId + ",\"email\":\"" + email
-                + "\",\"password\":\"Password123\",\"firstName\":\"Ana\",\"lastName\":\"Perez\"" + extra + "}";
+                + "\",\"password\":\"Password123\",\"firstName\":\"Ana\",\"lastName\":\"Perez\",\"birthDate\":\"2004-05-10\"" + extra + "}";
     }
 }
