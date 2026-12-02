@@ -7,6 +7,10 @@ import com.utp.quesale.profiles.domain.valueobjects.StudentPhoto;
 import com.utp.quesale.profiles.interfaces.acl.ProfilesContextFacade;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -15,9 +19,21 @@ public class ProfilesContextFacadeImpl implements ProfilesContextFacade {
     private final StudentRepository students;
     private final StudentPhotoRepository photos;
 
+    private final Clock clock = Clock.systemUTC();
+
     public ProfilesContextFacadeImpl(StudentRepository students, StudentPhotoRepository photos) {
         this.students = students;
         this.photos = photos;
+    }
+
+    @Override
+    public boolean differentAgeGroups(Long studentId, Long otherStudentId) {
+        if (studentId == null || otherStudentId == null) return true;
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneId.of("America/Lima"));
+        var one = students.findById(studentId);
+        var other = students.findById(otherStudentId);
+        if (one.isEmpty() || other.isEmpty()) return true;
+        return !one.get().sameAgeGroupAs(other.get(), today);
     }
 
     @Override

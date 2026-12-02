@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import com.utp.quesale.meetups.domain.valueobjects.MeetupType;
 
 @Service
 public class MeetupCommandHandler {
@@ -149,6 +150,10 @@ public class MeetupCommandHandler {
         if (!studentUniversityId.equals(meetup.getUniversityId()))
             throw new MeetupAccessDeniedException(
                     "Student must belong to the meetup's university");
+        if (meetup.getType() == MeetupType.SOCIAL
+                && profiles.differentAgeGroups(meetup.getOrganizerId(), studentId))
+            throw new MeetupAccessDeniedException(
+                    "Social meetups are only allowed between students of the same age group");
     }
 
     private MeetupDto save(Meetup meetup, boolean dispatchEvents) {

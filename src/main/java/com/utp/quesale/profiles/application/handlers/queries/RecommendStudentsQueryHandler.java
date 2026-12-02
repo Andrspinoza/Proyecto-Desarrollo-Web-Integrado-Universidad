@@ -75,11 +75,12 @@ public class RecommendStudentsQueryHandler {
                 .filter(candidate -> !related.contains(candidate.getId()))
                 .filter(candidate -> iam.isEmailVerified(candidate.getId()))
                 .filter(candidate -> !iam.isDeactivated(candidate.getId()))
+                .filter(candidate -> candidate.sameAgeGroupAs(viewer, today))
                 .filter(candidate -> !moderation.isBlocked(viewerId, candidate.getId()))
                 .map(candidate -> {
                     boolean sameUniversity = candidate.getUniversityId().equals(viewer.getUniversityId());
                     return new Scored(candidate, AffinityCalculator.calculate(mine, candidate.getProfile(), sameUniversity),
-                            mine.preferenceRankFor(candidate.getProfile()), sameUniversity);
+                            viewer.isMinorOn(today) ? 0 : mine.preferenceRankFor(candidate.getProfile()), sameUniversity);
                 })
                 .sorted(Comparator.comparingInt(Scored::preferenceRank).reversed()
                         .thenComparing(Comparator.comparingInt((Scored item) -> item.score().percent()).reversed())

@@ -20,4 +20,8 @@ public interface ProfilesContextFacade {
     default Optional<byte[]> photoOfStudent(Long studentId) {
         return Optional.empty();
     }
+
+    default boolean differentAgeGroups(Long studentId, Long otherStudentId) {
+        return false;
+    }
 }
