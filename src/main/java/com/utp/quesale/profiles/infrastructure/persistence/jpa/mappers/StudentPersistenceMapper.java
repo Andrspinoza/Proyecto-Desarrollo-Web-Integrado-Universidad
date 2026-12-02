@@ -25,7 +25,8 @@ public class StudentPersistenceMapper {
                 entity.getEmail(),
                 new FullName(entity.getFirstName(), entity.getLastName()),
                 entity.getCreatedAt(),
-                toProfile(entity.getProfile())
+                toProfile(entity.getProfile()),
+                entity.getBirthDate()
         );
     }
 
@@ -46,6 +47,7 @@ public class StudentPersistenceMapper {
         entity.setFirstName(student.getFullName().firstName());
         entity.setLastName(student.getFullName().lastName());
         entity.setCreatedAt(student.getCreatedAt());
+        entity.setBirthDate(student.getBirthDate());
         if (student.getProfile() == null) {
             entity.setProfile(null);
         } else {
