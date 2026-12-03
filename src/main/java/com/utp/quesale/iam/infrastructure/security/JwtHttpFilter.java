@@ -31,7 +31,7 @@ public class JwtHttpFilter extends OncePerRequestFilter {
         boolean publicRoute = ("POST".equals(method) && (path.equals("/api/v1/auth/login") || path.equals("/api/v1/auth/register") || path.equals("/api/v1/auth/resend-verification")
                 || path.equals("/api/v1/auth/forgot-password") || path.equals("/api/v1/auth/reset-password")
                 || path.equals("/api/v1/email-verifications/confirm") || path.equals("/api/v1/complaints")))
-                || ("GET".equals(method) && (path.equals("/api/v1/universities") || path.matches("/api/v1/universities/[0-9]+") || path.matches("/api/v1/photos/[A-Za-z0-9-]{20,40}")));
+                || ("GET".equals(method) && (path.equals("/api/v1/universities") || path.matches("/api/v1/universities/[0-9]+") || path.matches("/api/v1/photos/[A-Za-z0-9-]{20,40}") || path.matches("/api/v1/listing-photos/[A-Za-z0-9-]{20,40}")));
         if (publicRoute) { chain.doFilter(request, response); return; }
         if ((path.equals("/api/v1/students") && "POST".equals(method))
                 || ((path.startsWith("/api/v1/universities") || path.startsWith("/api/v1/skills") || path.startsWith("/api/v1/interests")) && !"GET".equals(method))

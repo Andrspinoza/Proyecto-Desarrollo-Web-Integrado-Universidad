@@ -30,4 +30,14 @@ class JwtHttpFilterTest {
         filter.doFilter(request, response, (a, b) -> fail("must reject"));
         assertEquals(403, response.getStatus());
     }
+    @Test void listingPhotoDownloadIsPublicButUploadRequiresToken() throws Exception {
+        var called = new java.util.concurrent.atomic.AtomicBoolean();
+        var get = new MockHttpServletRequest("GET", "/api/v1/listing-photos/123e4567-e89b-12d3-a456-426614174000");
+        filter.doFilter(get, new MockHttpServletResponse(), (a, b) -> called.set(true));
+        assertTrue(called.get());
+        var post = new MockHttpServletRequest("POST", "/api/v1/listings/2/photos");
+        var response = new MockHttpServletResponse();
+        filter.doFilter(post, response, (a, b) -> fail("must reject"));
+        assertEquals(401, response.getStatus());
+    }
 }

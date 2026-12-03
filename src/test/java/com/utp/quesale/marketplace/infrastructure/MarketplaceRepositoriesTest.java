@@ -8,6 +8,8 @@ import com.utp.quesale.marketplace.domain.valueobjects.ListingStatus;
 import com.utp.quesale.marketplace.domain.valueobjects.ReportReason;
 import com.utp.quesale.marketplace.infrastructure.persistence.jpa.adapters.ListingReportRepositoryAdapter;
 import com.utp.quesale.marketplace.infrastructure.persistence.jpa.adapters.ListingRepositoryAdapter;
+import com.utp.quesale.marketplace.infrastructure.persistence.jpa.adapters.ListingPhotoRepositoryAdapter;
+import com.utp.quesale.marketplace.domain.valueobjects.ListingPhoto;
 import com.utp.quesale.profiles.infrastructure.persistence.jpa.entities.StudentJpaEntity;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,7 +25,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
-@Import({ListingRepositoryAdapter.class, ListingReportRepositoryAdapter.class})
+@Import({ListingRepositoryAdapter.class, ListingReportRepositoryAdapter.class, ListingPhotoRepositoryAdapter.class})
 class MarketplaceRepositoriesTest {
     private static final Instant NOW = Instant.parse("2026-12-01T12:00:00Z");
 
@@ -32,12 +34,29 @@ class MarketplaceRepositoriesTest {
     @Autowired
     private ListingReportRepositoryAdapter reports;
     @Autowired
+    private ListingPhotoRepositoryAdapter photos;
+    @Autowired
     private EntityManager entityManager;
 
     private UniversityJpaEntity university;
     private UniversityJpaEntity other;
     private Long seller;
     private Long buyer;
+
+    @Test
+    void savesReadsAndRemovesListingPhotos() {
+        Listing listing = listings.save(Listing.publish(seller, university.getId(), ListingCategory.BOOK, "Libro", "", 1000, NOW));
+        ListingPhoto photo = ListingPhoto.create(listing.getId(), new byte[]{(byte) 0xff, (byte) 0xd8, (byte) 0xff});
+        photos.lockListing(listing.getId());
+        photos.add(photo, 0);
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals(1, photos.countByListing(listing.getId()));
+        assertEquals(List.of(photo.key()), photos.keysByListings(List.of(listing.getId())).get(listing.getId()));
+        assertArrayEquals(photo.data(), photos.findByKey(photo.key()).orElseThrow().data());
+        assertTrue(photos.delete(listing.getId(), photo.key()));
+        assertFalse(photos.delete(listing.getId(), photo.key()));
+    }
 
     @BeforeEach
     void setUp() {
