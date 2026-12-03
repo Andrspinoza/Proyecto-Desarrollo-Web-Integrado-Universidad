@@ -17,6 +17,7 @@ import java.util.List;
 
 @Service
 public class ProfileVisitHandler {
+    public static final int HINTS = 6;
     private final ProfileVisitRepository visits;
     private final StudentRepository students;
     private final ModerationContextFacade moderation;
@@ -63,6 +64,21 @@ public class ProfileVisitHandler {
                 .limit(50)
                 .map(visit -> new ProfileVisitorsDto.Visitor(visit.getViewerId(), visit.getTimes(), visit.getLastViewedAt()))
                 .toList();
-        return new ProfileVisitorsDto(mine.size(), total, locked, visitors);
+        List<ProfileVisitorsDto.Hint> hints = !locked ? List.of() : mine.stream()
+                .sorted(java.util.Comparator.comparing(ProfileVisit::getLastViewedAt).reversed())
+                .limit(HINTS)
+                .map(visit -> hintOf(visit, studentId))
+                .flatMap(java.util.Optional::stream)
+                .toList();
+        return new ProfileVisitorsDto(mine.size(), total, locked, visitors, hints);
+    }
+
+    private java.util.Optional<ProfileVisitorsDto.Hint> hintOf(ProfileVisit visit, Long viewedId) {
+        Long myUniversity = students.findById(viewedId).map(com.utp.quesale.profiles.domain.aggregates.Student::getUniversityId).orElse(null);
+        return students.findById(visit.getViewerId()).map(viewer -> new ProfileVisitorsDto.Hint(
+                viewer.getFullName().firstName().substring(0, 1).toUpperCase(),
+                viewer.getProfile() == null || viewer.getProfile().getGender() == null ? null : viewer.getProfile().getGender().name(),
+                viewer.getUniversityId() != null && viewer.getUniversityId().equals(myUniversity),
+                visit.getLastViewedAt()));
     }
 }
