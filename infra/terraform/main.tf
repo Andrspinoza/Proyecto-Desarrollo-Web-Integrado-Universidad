@@ -9,46 +9,111 @@ provider "cloudflare" {
   api_token = var.cloudflare_api_token
 }
 
-resource "contabo_secret" "ssh" {
-  name  = "quesale-ssh"
-  type  = "ssh"
-  value = var.ssh_public_key
+provider "cloudflare" {
+  alias     = "tunnel"
+  api_token = var.cloudflare_tunnel_token
 }
 
-resource "contabo_secret" "root" {
-  name  = "quesale-root"
-  type  = "password"
-  value = var.root_password
+locals {
+  old_tunnel_cname = "${var.old_tunnel_id}.cfargotunnel.com"
+  new_tunnel_cname = "${cloudflare_zero_trust_tunnel_cloudflared.k3s.id}.cfargotunnel.com"
+  app_target       = var.production_on_k3s ? local.new_tunnel_cname : local.old_tunnel_cname
 }
 
-resource "contabo_instance" "node" {
-  count                = var.node_count
-  existing_instance_id = length(var.existing_instance_ids) > count.index ? var.existing_instance_ids[count.index] : null
-  display_name         = "quesale-node-${count.index + 1}"
-  product_id           = var.product_id
-  region               = var.region
-  image_id             = var.image_id
-  period               = var.period
-  default_user         = "root"
-  ssh_keys             = [tonumber(contabo_secret.ssh.id)]
-  root_password        = tonumber(contabo_secret.root.id)
+data "contabo_instance" "node" {
+  for_each = toset(var.existing_instance_ids)
+  id       = each.value
+}
+
+resource "random_bytes" "tunnel_secret" {
+  length = 32
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared" "k3s" {
+  provider      = cloudflare.tunnel
+  account_id    = var.cloudflare_account_id
+  name          = "quesale-k3s"
+  config_src    = "cloudflare"
+  tunnel_secret = random_bytes.tunnel_secret.base64
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared_config" "k3s" {
+  provider   = cloudflare.tunnel
+  account_id = var.cloudflare_account_id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.k3s.id
+
+  config = {
+    ingress = [
+      {
+        hostname = "staging.${var.domain}"
+        service  = "http://web.quesale-prueba.svc.cluster.local:80"
+      },
+      {
+        hostname = var.domain
+        service  = "http://web.quesale.svc.cluster.local:80"
+      },
+      {
+        hostname = "www.${var.domain}"
+        service  = "http://web.quesale.svc.cluster.local:80"
+      },
+      {
+        service = "http_status:404"
+      },
+    ]
+  }
+}
+
+data "cloudflare_zero_trust_tunnel_cloudflared_token" "k3s" {
+  provider   = cloudflare.tunnel
+  account_id = var.cloudflare_account_id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.k3s.id
+}
+
+resource "cloudflare_dns_record" "staging" {
+  zone_id = var.cloudflare_zone_id
+  name    = "staging.${var.domain}"
+  type    = "CNAME"
+  content = local.new_tunnel_cname
+  ttl     = 1
+  proxied = true
+}
+
+import {
+  to = cloudflare_dns_record.app
+  id = "${var.cloudflare_zone_id}/eef6f5786f3625f4f2c91f5c1d9455c3"
 }
 
 resource "cloudflare_dns_record" "app" {
-  count   = var.node_count
   zone_id = var.cloudflare_zone_id
   name    = var.domain
-  type    = "A"
-  content = contabo_instance.node[count.index].ip_config[0].v4[0].ip
-  ttl     = 300
-  proxied = false
+  type    = "CNAME"
+  content = local.app_target
+  ttl     = 1
+  proxied = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
-resource "cloudflare_dns_record" "turn" {
+import {
+  to = cloudflare_dns_record.www
+  id = "${var.cloudflare_zone_id}/eb190a1b8512ff760720adc12d8cdbad"
+}
+
+resource "cloudflare_dns_record" "www" {
   zone_id = var.cloudflare_zone_id
-  name    = "turn.${var.domain}"
-  type    = "A"
-  content = contabo_instance.node[0].ip_config[0].v4[0].ip
-  ttl     = 300
-  proxied = false
+  name    = "www.${var.domain}"
+  type    = "CNAME"
+  content = local.app_target
+  ttl     = 1
+  proxied = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }

@@ -13,7 +13,10 @@ patches:
 images:
   - name: quesale-api
     newName: ghcr.io/andrspinoza/quesale-api
-    newTag: latest
+    newTag: sha-904a0639d690e6be0a06594085e5e0ccf7898084
+  - name: quesale-web
+    newName: quesale-web
+    newTag: "202612030801"
 configMapGenerator:
   - name: quesale-config
     literals:
@@ -23,7 +26,7 @@ configMapGenerator:
       - MYSQL_DATABASE=quesale
       - MYSQL_USER=quesale
       - SPRING_JPA_SHOW_SQL=false
-      - EMAIL_VERIFICATION_REQUIRED=true
+      - EMAIL_VERIFICATION_REQUIRED=false
       - SEED_UNIVERSITIES=false
       - SPRING_MAIL_HOST=127.0.0.1
       - SPRING_MAIL_PORT=587

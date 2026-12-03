@@ -9,3 +9,4 @@ resources:
   - mysql-backup-pvc.yaml
   - mysql-backup-cronjob.yaml
   - rabbitmq.yaml
+  - web.yaml

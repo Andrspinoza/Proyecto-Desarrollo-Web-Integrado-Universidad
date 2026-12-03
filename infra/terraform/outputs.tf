@@ -1,24 +1,20 @@
-output "node_ips" {
-  description = "IP pública de cada nodo"
-  value       = [for n in contabo_instance.node : n.ip_config[0].v4[0].ip]
+output "nodes" {
+  description = "VPS de Contabo leídas por la API"
+  value       = { for id, n in data.contabo_instance.node : id => n.ip_config[0].v4[0].ip }
 }
 
-output "app_url" {
-  description = "URL pública de la API"
-  value       = "https://${var.domain}"
+output "k3s_tunnel_id" {
+  description = "ID del túnel que corre dentro de K3s"
+  value       = cloudflare_zero_trust_tunnel_cloudflared.k3s.id
 }
 
-output "deploy_host" {
-  description = "IP del nodo 1 para el secreto DEPLOY_HOST del CD"
-  value       = contabo_instance.node[0].ip_config[0].v4[0].ip
+output "k3s_tunnel_token" {
+  description = "Token para el secreto tunnel-token del namespace cloudflared"
+  value       = data.cloudflare_zero_trust_tunnel_cloudflared_token.k3s.token
+  sensitive   = true
 }
 
-output "ansible_inventory" {
-  description = "Contenido de infra/ansible/inventory.ini"
-  value = join("\n", concat(
-    ["[k3s_servers]"],
-    [for i, n in contabo_instance.node : "node${i + 1} ansible_host=${n.ip_config[0].v4[0].ip} wg_ip=10.10.0.${i + 1} ansible_user=root"],
-    [""],
-    ["[k3s_servers:vars]", "ansible_ssh_private_key_file=~/.ssh/id_ed25519"],
-  ))
+output "app_target" {
+  description = "Destino actual de que-sale.me"
+  value       = local.app_target
 }
