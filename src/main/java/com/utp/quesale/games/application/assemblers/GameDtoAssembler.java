@@ -13,7 +13,7 @@ public final class GameDtoAssembler {
 
     public static GameDto toDto(Game game, Long viewerId) {
         return new GameDto(game.getId(), game.getType(), game.getPlayerOneId(), game.getPlayerTwoId(), game.getStatus(),
-                game.getState(), game.turnPlayerId(), game.getWinnerId(), game.legalMovesFor(viewerId), game.getUpdatedAt());
+                game.getState(), game.turnPlayerId(), game.getWinnerId(), game.legalMovesFor(viewerId), game.getUpdatedAt(), game.turnDeadline());
     }
 
     public static GameDto toDto(GameUpdatedEvent event, Long viewerId) {
@@ -22,6 +22,7 @@ public final class GameDtoAssembler {
                 ? event.type().rules().legalMoves(event.state(), viewerId.equals(event.playerOneId()) ? 0 : 1)
                 : List.of();
         return new GameDto(event.gameId(), event.type(), event.playerOneId(), event.playerTwoId(), event.status(),
-                event.state(), event.turnPlayerId(), event.winnerId(), moves, event.occurredAt());
+                event.state(), event.turnPlayerId(), event.winnerId(), moves, event.occurredAt(),
+                event.status() == GameStatus.ACTIVE ? event.occurredAt().plus(Game.turnLimitOf(event.type())) : null);
     }
 }

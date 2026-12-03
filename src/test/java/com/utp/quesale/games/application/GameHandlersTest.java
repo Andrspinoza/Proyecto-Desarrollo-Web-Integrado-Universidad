@@ -54,7 +54,12 @@ class GameHandlersTest {
         public Map<String, Boolean> snapshot() { return Map.of(); }
     };
     private final DomainEventDispatcher dispatcher = aggregate -> published.addAll(aggregate.pullDomainEvents());
-    private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
+    private Instant now = NOW;
+    private final Clock clock = new Clock() {
+        public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+        public Clock withZone(java.time.ZoneId zone) { return this; }
+        public Instant instant() { return now; }
+    };
 
     private GameRepository games;
     private GameCommandHandler commands;
@@ -75,6 +80,9 @@ class GameHandlersTest {
             public Optional<Game> findByIdForUpdate(Long id) { return findById(id); }
             public List<Game> findBetween(Long a, Long b, int limit) {
                 return store.values().stream().filter(g -> g.isParticipant(a) && g.isParticipant(b)).limit(limit).toList();
+            }
+            public List<Game> findActiveUpdatedBefore(Instant before, int limit) {
+                return store.values().stream().filter(g -> g.getStatus() == GameStatus.ACTIVE && g.getUpdatedAt().isBefore(before)).limit(limit).toList();
             }
             public boolean existsActiveBetween(Long a, Long b, GameType type) {
                 return store.values().stream().anyMatch(g -> g.isParticipant(a) && g.isParticipant(b)
@@ -174,5 +182,38 @@ class GameHandlersTest {
         verify(template).convertAndSendToUser(eq("1"), eq("/queue/games"), argThat((Object p) -> ((GameDto) p).legalMoves().isEmpty()));
         verify(template).convertAndSendToUser(eq("2"), eq("/queue/games"), argThat((Object p) -> ((GameDto) p).legalMoves().size() == 8));
         verify(template, times(2)).convertAndSendToUser(any(), any(), any(Object.class));
+    }
+
+    @Test
+    @DisplayName("Si quien tiene el turno no juega en 3 minutos, pierde por tiempo; el barrido lo cierra y avisa")
+    void turnExpiresAfterThreeMinutes() {
+        GameDto started = commands.start(new StartGameCommand(1L, 2L, GameType.TIC_TAC_TOE));
+        assertEquals(NOW.plusSeconds(180), started.turnDeadline());
+        now = NOW.plusSeconds(179);
+        assertEquals(0, commands.expireOverdue());
+        now = NOW.plusSeconds(181);
+        int before = published.size();
+
+        assertEquals(1, commands.expireOverdue());
+        GameDto finished = queries.handle(new GetGameQuery(started.id(), 1L));
+        assertEquals(GameStatus.FINISHED, finished.status());
+        assertEquals(2L, finished.winnerId());
+        assertNull(finished.turnDeadline());
+        assertEquals(before + 1, published.size());
+    }
+
+    @Test
+    @DisplayName("Jugar con el turno vencido no mueve: cierra la partida por tiempo; salto a la cima da 10 minutos")
+    void playingAfterDeadlineEndsTheGame() {
+        GameDto started = commands.start(new StartGameCommand(1L, 2L, GameType.CONNECT_FOUR));
+        now = NOW.plusSeconds(200);
+
+        GameDto result = commands.play(new PlayMoveCommand(started.id(), 1L, "3"));
+
+        assertEquals(GameStatus.FINISHED, result.status());
+        assertEquals(2L, result.winnerId());
+        now = NOW;
+        GameDto summit = commands.start(new StartGameCommand(1L, 2L, GameType.SUMMIT_JUMP));
+        assertEquals(NOW.plusSeconds(600), summit.turnDeadline());
     }
 }

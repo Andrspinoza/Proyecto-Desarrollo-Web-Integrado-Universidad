@@ -63,6 +63,14 @@ public class GameRepositoryAdapter implements GameRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Game> findActiveUpdatedBefore(java.time.Instant before, int limit) {
+        return repository.findStale(GameStatus.ACTIVE, before, PageRequest.of(0, limit)).stream()
+                .map(GameRepositoryAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public boolean existsActiveBetween(Long studentId, Long otherStudentId, GameType type) {
         return repository.existsBetweenWithStatus(studentId, otherStudentId, type, GameStatus.ACTIVE);
     }

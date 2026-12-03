@@ -849,6 +849,7 @@ Juegos por turnos en el chat privado, con `FEATURE_GAMES=true` (apagada por defe
 - Tipos: `TIC_TAC_TOE` (celda 0-8), `CONNECT_FOUR` (columna 0-6), `CHESS` (FEN, jugadas `e2e4` o `e7e8q`; mate, ahogado, 50 jugadas y material insuficiente; sin triple repetición) y `SUMMIT_JUMP` (cada uno juega una vez y gana el puntaje mayor).
 - **Límite conocido de `SUMMIT_JUMP`**: el puntaje lo calcula el navegador y lo manda el cliente; el servidor solo acota 0 a 1 000 000, así que un cliente manipulado puede mentir.
 - Cada cambio se empuja a los dos jugadores por `/user/queue/games`, con sus jugadas legales solo si les toca.
+- **El turno vence** a los 3 minutos (10 en salto a la cima): pierde por tiempo quien no jugó. Un barrido cada 30 s cierra las partidas vencidas y avisa por WebSocket; la respuesta trae `turnDeadline`.
 
 | Método | Ruta | Descripción |
 |---|---|---|

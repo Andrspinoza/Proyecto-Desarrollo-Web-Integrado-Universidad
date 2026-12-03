@@ -21,6 +21,9 @@ public interface GameJpaRepository extends JpaRepository<GameJpaEntity, Long> {
     @Query("select g from GameJpaEntity g where (g.playerOne.id = :a and g.playerTwo.id = :b) or (g.playerOne.id = :b and g.playerTwo.id = :a) order by g.updatedAt desc, g.id desc")
     List<GameJpaEntity> findBetween(@Param("a") Long a, @Param("b") Long b, Pageable pageable);
 
+    @Query("select g from GameJpaEntity g where g.status = :status and g.updatedAt < :before order by g.updatedAt asc")
+    List<GameJpaEntity> findStale(@Param("status") GameStatus status, @Param("before") java.time.Instant before, Pageable pageable);
+
     @Query("select count(g) > 0 from GameJpaEntity g where g.type = :type and g.status = :status and ((g.playerOne.id = :a and g.playerTwo.id = :b) or (g.playerOne.id = :b and g.playerTwo.id = :a))")
     boolean existsBetweenWithStatus(@Param("a") Long a, @Param("b") Long b, @Param("type") GameType type, @Param("status") GameStatus status);
 }
