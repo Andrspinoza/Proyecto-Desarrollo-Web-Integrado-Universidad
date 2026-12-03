@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,6 +43,7 @@ class ConnectionApplicationHandlersTest {
     private AtomicInteger dispatchedAggregates;
     private ConnectionCommandHandler commandHandler;
     private ListConnectionsQueryHandler listHandler;
+    private int planLimit = 5;
 
     @BeforeEach
     void setUp() {
@@ -53,7 +55,13 @@ class ConnectionApplicationHandlersTest {
         moderation = new TestModerationFacade();
         dispatchedAggregates = new AtomicInteger();
         DomainEventDispatcher events = aggregate -> dispatchedAggregates.incrementAndGet();
-        commandHandler = new ConnectionCommandHandler(repository, events, profiles, moderation);
+        com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade plan = new com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade() {
+            public int dailyConnectionRequestLimit(Long studentId) { return planLimit; }
+            public int dailyMeetupRequestLimit(Long studentId) { return 3; }
+            public int activeOrganizedMeetupLimit(Long studentId) { return 1; }
+            public boolean seesWhoLikesYou(Long studentId) { return false; }
+        };
+        commandHandler = new ConnectionCommandHandler(repository, events, profiles, moderation, plan);
         listHandler = new ListConnectionsQueryHandler(repository, studentId -> true);
     }
 
@@ -70,13 +78,43 @@ class ConnectionApplicationHandlersTest {
     }
 
     @Test
-    void rejectsRequestsAcrossUniversitiesOrBetweenBlockedStudents() {
-        assertThrows(ConnectionOperationForbiddenException.class,
-                () -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, THIRD_STUDENT_ID)));
+    void allowsRequestsAcrossUniversitiesButNotBetweenBlockedStudents() {
+        assertDoesNotThrow(() -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, THIRD_STUDENT_ID)));
         moderation.block(REQUESTER_ID, RECIPIENT_ID);
         assertThrows(ConnectionOperationForbiddenException.class,
                 () -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, RECIPIENT_ID)));
-        assertEquals(0, dispatchedAggregates.get());
+        assertEquals(1, dispatchedAggregates.get());
+    }
+
+    @Test
+    void freePlanAllowsFiveRequestsToTheSameUniversityAndTwoToOthersEvery48Hours() {
+        java.util.Map<Long, Long> many = new java.util.HashMap<>();
+        many.put(REQUESTER_ID, UNIVERSITY_ID);
+        for (long id = 100; id < 110; id++) many.put(id, id < 106 ? UNIVERSITY_ID : 6L);
+        profiles = new TestProfilesFacade(many);
+        setUpWith(profiles);
+        for (long id = 100; id < 105; id++) {
+            long recipient = id;
+            assertDoesNotThrow(() -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, recipient)));
+        }
+        assertThrows(com.utp.quesale.connections.domain.exceptions.RequestQuotaExceededException.class,
+                () -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, 105L)));
+        assertDoesNotThrow(() -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, 106L)));
+        assertDoesNotThrow(() -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, 107L)));
+        assertThrows(com.utp.quesale.connections.domain.exceptions.RequestQuotaExceededException.class,
+                () -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, 108L)));
+        planLimit = -1;
+        assertDoesNotThrow(() -> commandHandler.handle(new CreateConnectionCommand(REQUESTER_ID, 108L)));
+    }
+
+    private void setUpWith(TestProfilesFacade customProfiles) {
+        com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade plan = new com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade() {
+            public int dailyConnectionRequestLimit(Long studentId) { return planLimit; }
+            public int dailyMeetupRequestLimit(Long studentId) { return 3; }
+            public int activeOrganizedMeetupLimit(Long studentId) { return 1; }
+            public boolean seesWhoLikesYou(Long studentId) { return false; }
+        };
+        commandHandler = new ConnectionCommandHandler(repository, aggregate -> dispatchedAggregates.incrementAndGet(), customProfiles, moderation, plan);
     }
 
     @Test

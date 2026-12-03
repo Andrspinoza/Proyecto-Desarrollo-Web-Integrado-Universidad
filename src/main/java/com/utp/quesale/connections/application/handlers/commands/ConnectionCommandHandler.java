@@ -12,7 +12,9 @@ import com.utp.quesale.connections.domain.exceptions.ConnectionOperationForbidde
 import com.utp.quesale.connections.domain.repositories.ConnectionRepository;
 import com.utp.quesale.connections.domain.valueobjects.ConnectionStatus;
 import com.utp.quesale.moderation.interfaces.acl.ModerationContextFacade;
+import com.utp.quesale.connections.domain.services.RequestQuota;
 import com.utp.quesale.profiles.interfaces.acl.ProfilesContextFacade;
+import com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade;
 import com.utp.quesale.shared.domain.events.DomainEventDispatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,12 +31,15 @@ public class ConnectionCommandHandler {
     private final DomainEventDispatcher events;
     private final ProfilesContextFacade profiles;
     private final ModerationContextFacade moderation;
+    private final SubscriptionsContextFacade subscriptions;
 
     public ConnectionCommandHandler(
             ConnectionRepository connectionRepository,
             DomainEventDispatcher events,
             ProfilesContextFacade profiles,
-            ModerationContextFacade moderation) {
+            ModerationContextFacade moderation,
+            SubscriptionsContextFacade subscriptions) {
+        this.subscriptions = subscriptions;
         this.connectionRepository = connectionRepository;
         this.events = events;
         this.profiles = profiles;
@@ -49,10 +54,6 @@ public class ConnectionCommandHandler {
         Long recipientUniversity = profiles.universityOfStudent(command.recipientId())
                 .orElseThrow(() -> new ConnectionOperationForbiddenException(
                         "Recipient does not have a student profile"));
-        if (!requesterUniversity.equals(recipientUniversity)) {
-            throw new ConnectionOperationForbiddenException(
-                    "Connections are only allowed between students of the same university");
-        }
         if (profiles.differentAgeGroups(command.requesterId(), command.recipientId())) {
             throw new ConnectionOperationForbiddenException(
                     "Connections between minors and adults are not allowed");
@@ -71,6 +72,7 @@ public class ConnectionCommandHandler {
             events.dispatch(match);
             return ConnectionsDtoAssembler.toDto(match);
         }
+        checkQuota(command.requesterId(), requesterUniversity, recipientUniversity);
         if (connectionRepository.existsBetweenWithStatuses(
                 command.requesterId(), command.recipientId(), ACTIVE_STATUSES)) {
             throw new IllegalStateException("An active connection already exists between these students");
@@ -111,5 +113,21 @@ public class ConnectionCommandHandler {
     private Connection requireConnection(Long connectionId) {
         return connectionRepository.findById(connectionId)
                 .orElseThrow(() -> new ConnectionNotFoundException(connectionId));
+    }
+
+    private void checkQuota(Long requesterId, Long requesterUniversity, Long recipientUniversity) {
+        if (subscriptions.dailyConnectionRequestLimit(requesterId) < 0) return;
+        java.time.Instant since = java.time.Instant.now().minus(RequestQuota.WINDOW);
+        java.util.Map<Long, Long> universities = new java.util.HashMap<>();
+        long same = 0;
+        long other = 0;
+        for (Connection sent : connectionRepository.findAllSentByStudentId(requesterId)) {
+            if (sent.getCreatedAt() == null || sent.getCreatedAt().isBefore(since)) continue;
+            Long university = universities.computeIfAbsent(sent.getRecipientId(),
+                    id -> profiles.universityOfStudent(id).orElse(-1L));
+            if (requesterUniversity.equals(university)) same++;
+            else other++;
+        }
+        RequestQuota.check(requesterUniversity.equals(recipientUniversity), same, other);
     }
 }
