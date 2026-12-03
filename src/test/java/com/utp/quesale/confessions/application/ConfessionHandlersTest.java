@@ -52,6 +52,7 @@ class ConfessionHandlersTest {
     private final ModerationContextFacade moderation = mock(ModerationContextFacade.class);
     private final ProfilesContextFacade profiles = mock(ProfilesContextFacade.class);
     private boolean enabled = true;
+    private final List<Object> published = new ArrayList<>();
     private long sequence = 0;
 
     private final FeatureFlags features = new FeatureFlags() {
@@ -108,7 +109,7 @@ class ConfessionHandlersTest {
             }
         };
         ConfessionAccess access = new ConfessionAccess(confessions, moderation, profiles, features);
-        commands = new ConfessionCommandHandler(confessions, replies, reports, profiles, access, features, Clock.fixed(NOW, ZoneOffset.UTC));
+        commands = new ConfessionCommandHandler(confessions, replies, reports, profiles, access, features, Clock.fixed(NOW, ZoneOffset.UTC), published::add);
         queries = new ConfessionQueryHandler(confessions, replies, access, moderation, profiles, features);
     }
 
@@ -172,6 +173,8 @@ class ConfessionHandlersTest {
         assertTrue(asReader.replies().stream().noneMatch(r -> r.mine()));
         assertEquals(3, asReader.confession().replyCount());
         assertEquals(2, queries.handle(new GetConfessionQuery(id, 1L)).replies().stream().filter(r -> r.mine()).count());
+        assertEquals(1, published.size());
+        assertEquals(new com.utp.quesale.confessions.domain.events.ConfessionRepliedEvent(id, 1L, 2L, NOW), published.get(0));
     }
 
     @Test

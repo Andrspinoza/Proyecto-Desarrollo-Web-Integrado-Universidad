@@ -27,3 +27,5 @@ Una fila por cada cambio de regla, decisión o modelo. Las decisiones están en 
 | 2026-12-02 | André | D-35 | Repositorio académico detrás de bandera |
 | 2026-12-02 | André | D-36 y D-37 | Eliminar cuenta y términos |
 | 2026-12-02 | André | D-38 y registro de cambios movido a `docs/` | Menores en la universidad; `AGENTS.md` pasaba de 32 KB |
+| 2026-12-03 | André | D-39 | Cupo de solicitudes del plan gratis y solicitudes entre universidades (se registró primero como D-36, número ya usado por eliminar cuenta) |
+| 2026-12-03 | André | D-40 | Bandeja de avisos |

@@ -7,6 +7,8 @@ import com.utp.quesale.profiles.domain.aggregates.ProfileVisit;
 import com.utp.quesale.profiles.domain.repositories.ProfileVisitRepository;
 import com.utp.quesale.profiles.domain.repositories.StudentRepository;
 import com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade;
+import com.utp.quesale.profiles.domain.events.ProfileViewedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,7 @@ public class ProfileVisitHandler {
     private final ModerationContextFacade moderation;
     private final SubscriptionsContextFacade subscriptions;
     private final Clock clock;
+    private ApplicationEventPublisher publisher = event -> { };
 
     public ProfileVisitHandler(ProfileVisitRepository visits, StudentRepository students,
                                ModerationContextFacade moderation, SubscriptionsContextFacade subscriptions,
@@ -31,15 +34,22 @@ public class ProfileVisitHandler {
         this.clock = clock;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPublisher(ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
+    }
+
     @Transactional
     public void register(Long viewerId, Long viewedId) {
         if (viewerId.equals(viewedId)) return;
         if (!students.existsById(viewedId)) throw new StudentNotFoundException(viewedId);
         if (moderation.isBlocked(viewerId, viewedId)) return;
         ProfileVisit visit = visits.find(viewerId, viewedId).orElse(null);
+        int before = visit == null ? 0 : visit.getTimes();
         if (visit == null) visit = ProfileVisit.first(viewerId, viewedId, clock.instant());
         else visit.viewedAgain(clock.instant());
         visits.save(visit);
+        if (visit.getTimes() > before) publisher.publishEvent(new ProfileViewedEvent(viewerId, viewedId, clock.instant()));
     }
 
     @Transactional
