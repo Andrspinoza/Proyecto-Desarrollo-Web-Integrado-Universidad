@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public interface ListingPhotoRepository {
+    void lockListing(Long listingId);
     void add(ListingPhoto photo, int position);
 
     long countByListing(Long listingId);

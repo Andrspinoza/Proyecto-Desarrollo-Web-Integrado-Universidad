@@ -6,6 +6,7 @@ import com.utp.quesale.marketplace.infrastructure.persistence.jpa.entities.Listi
 import com.utp.quesale.marketplace.infrastructure.persistence.jpa.entities.ListingPhotoJpaEntity;
 import com.utp.quesale.marketplace.infrastructure.persistence.jpa.repositories.ListingPhotoJpaRepository;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,11 @@ public class ListingPhotoRepositoryAdapter implements ListingPhotoRepository {
     public ListingPhotoRepositoryAdapter(ListingPhotoJpaRepository repository, EntityManager entityManager) {
         this.repository = repository;
         this.entityManager = entityManager;
+    }
+
+    @Override
+    public void lockListing(Long listingId) {
+        entityManager.find(ListingJpaEntity.class, listingId, LockModeType.PESSIMISTIC_WRITE);
     }
 
     @Override

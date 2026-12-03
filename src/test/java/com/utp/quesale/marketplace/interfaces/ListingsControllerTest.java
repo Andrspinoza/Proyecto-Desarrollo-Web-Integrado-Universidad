@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ListingsControllerTest {
     private static final Instant NOW = Instant.parse("2026-12-01T12:00:00Z");
     private static final ListingDto BOOK = new ListingDto(5L, 1L, "Ana", ListingCategory.BOOK, "Cálculo", "Casi nuevo", 6000,
-            ListingStatus.ACTIVE, true, NOW, java.util.List.of("calculo"));
+            ListingStatus.ACTIVE, true, NOW, java.util.List.of("calculo"), java.util.List.of());
 
     private final ListingCommandHandler commands = mock(ListingCommandHandler.class);
     private final ListingQueryHandler queries = mock(ListingQueryHandler.class);
