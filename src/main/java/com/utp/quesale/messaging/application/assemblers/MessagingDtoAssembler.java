@@ -14,7 +14,8 @@ public final class MessagingDtoAssembler {
                 message.getSenderId(),
                 message.getRecipientId(),
                 message.getContent(),
-                message.getSentAt()
+                message.getSentAt(),
+                message.isDeleted()
         );
     }
 }

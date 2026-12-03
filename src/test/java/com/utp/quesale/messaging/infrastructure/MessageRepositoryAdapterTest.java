@@ -58,6 +58,23 @@ class MessageRepositoryAdapterTest {
     }
 
     @Test
+    @DisplayName("Guarda el mensaje borrado con rastro y borra del todo el que no deja rastro")
+    void deletesMessages() {
+        Message trace = messageRepository.save(new Message(ana.getId(), marco.getId(), "Uy"));
+        Message gone = messageRepository.save(new Message(ana.getId(), marco.getId(), "Nada"));
+        trace.deleteLeavingTrace(ana.getId(), Instant.now());
+        messageRepository.save(trace);
+        messageRepository.delete(gone.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        Message found = messageRepository.findById(trace.getId()).orElseThrow();
+        assertTrue(found.isDeleted());
+        assertEquals("", found.getContent());
+        assertTrue(messageRepository.findById(gone.getId()).isEmpty());
+    }
+
+    @Test
     @DisplayName("Un mensaje inexistente no se encuentra")
     void missingMessageIsEmpty() {
         assertTrue(messageRepository.findById(9999L).isEmpty());

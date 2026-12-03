@@ -5,7 +5,9 @@ import com.utp.quesale.messaging.application.dtos.MessageDto;
 import com.utp.quesale.messaging.application.handlers.commands.MessageCommandHandler;
 import com.utp.quesale.messaging.application.handlers.queries.GetConversationQueryHandler;
 import com.utp.quesale.messaging.application.queries.GetConversationQuery;
+import com.utp.quesale.messaging.application.commands.DeleteMessageCommand;
 import com.utp.quesale.messaging.domain.exceptions.ConversationBlockedException;
+import com.utp.quesale.messaging.domain.exceptions.MessageNotYoursException;
 import com.utp.quesale.messaging.domain.exceptions.StudentsNotConnectedException;
 import com.utp.quesale.messaging.interfaces.controllers.MessagesController;
 import com.utp.quesale.shared.interfaces.rest.GlobalExceptionHandler;
@@ -25,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -34,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class MessagesControllerTest {
 
     private static final Instant NOW = Instant.parse("2026-10-22T10:00:00Z");
-    private static final MessageDto HELLO = new MessageDto(7L, 1L, 2L, "Hola Marco", NOW);
+    private static final MessageDto HELLO = new MessageDto(7L, 1L, 2L, "Hola Marco", NOW, false);
 
     private final MessageCommandHandler commandHandler = mock(MessageCommandHandler.class);
     private final GetConversationQueryHandler conversationHandler = mock(GetConversationQueryHandler.class);
@@ -122,10 +125,22 @@ class MessagesControllerTest {
     }
 
     @Test
+    @DisplayName("DELETE responde 204 al borrar un mensaje propio y 403 si es ajeno")
+    void deletesMessage() throws Exception {
+        mockMvc.perform(delete("/api/v1/messages/7").header("X-Student-Id", 1))
+                .andExpect(status().isNoContent());
+        verify(commandHandler).handle(new DeleteMessageCommand(1L, 7L));
+
+        org.mockito.Mockito.doThrow(new MessageNotYoursException(8L)).when(commandHandler).handle(new DeleteMessageCommand(1L, 8L));
+        mockMvc.perform(delete("/api/v1/messages/8").header("X-Student-Id", 1))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("GET conversación responde 200 con los mensajes entre el estudiante del header y el otro")
     void listsConversation() throws Exception {
         when(conversationHandler.handle(any(GetConversationQuery.class))).thenReturn(List.of(
-                HELLO, new MessageDto(8L, 2L, 1L, "Hola Ana", NOW.plusSeconds(5))));
+                HELLO, new MessageDto(8L, 2L, 1L, "Hola Ana", NOW.plusSeconds(5), false)));
 
         mockMvc.perform(get("/api/v1/messages/conversations/2").header("X-Student-Id", 1))
                 .andExpect(status().isOk())

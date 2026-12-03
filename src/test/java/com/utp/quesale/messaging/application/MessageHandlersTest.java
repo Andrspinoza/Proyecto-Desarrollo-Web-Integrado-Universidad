@@ -1,23 +1,32 @@
 package com.utp.quesale.messaging.application;
 
 import com.utp.quesale.connections.interfaces.acl.ConnectionsContextFacade;
+import com.utp.quesale.messaging.application.commands.DeleteMessageCommand;
 import com.utp.quesale.messaging.application.commands.SendMessageCommand;
 import com.utp.quesale.messaging.application.dtos.MessageDto;
 import com.utp.quesale.messaging.application.handlers.commands.MessageCommandHandler;
 import com.utp.quesale.messaging.application.handlers.queries.GetConversationQueryHandler;
 import com.utp.quesale.messaging.application.queries.GetConversationQuery;
 import com.utp.quesale.messaging.domain.aggregates.Message;
+import com.utp.quesale.messaging.domain.events.MessageDeletedEvent;
 import com.utp.quesale.messaging.domain.events.MessageSentEvent;
+import com.utp.quesale.messaging.domain.exceptions.MessageNotYoursException;
 import com.utp.quesale.messaging.domain.exceptions.ConversationBlockedException;
 import com.utp.quesale.messaging.domain.exceptions.StudentsNotConnectedException;
 import com.utp.quesale.messaging.domain.repositories.MessageRepository;
 import com.utp.quesale.moderation.interfaces.acl.ModerationContextFacade;
 import com.utp.quesale.shared.domain.events.DomainEventDispatcher;
+import com.utp.quesale.shared.domain.features.Feature;
+import com.utp.quesale.shared.domain.features.FeatureFlags;
 import com.utp.quesale.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
+import com.utp.quesale.subscriptions.interfaces.acl.SubscriptionsContextFacade;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +34,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class MessageHandlersTest {
 
@@ -37,8 +48,14 @@ class MessageHandlersTest {
     private final FakeModerationContextFacade moderation = new FakeModerationContextFacade();
     private final List<AbstractDomainAggregateRoot<?>> dispatched = new ArrayList<>();
     private final DomainEventDispatcher events = dispatched::add;
+    private final SubscriptionsContextFacade subscriptions = mock(SubscriptionsContextFacade.class);
+    private final FeatureFlags features = new FeatureFlags() {
+        public boolean isEnabled(Feature feature) { return true; }
+        public Map<String, Boolean> snapshot() { return Map.of(); }
+    };
     private final MessageCommandHandler commandHandler =
-            new MessageCommandHandler(repository, connections, moderation, events);
+            new MessageCommandHandler(repository, connections, moderation, events, subscriptions, features,
+                    Clock.fixed(Instant.parse("2026-12-03T12:00:00Z"), ZoneOffset.UTC));
     private final GetConversationQueryHandler queryHandler = new GetConversationQueryHandler(repository);
 
     @Test
@@ -117,14 +134,46 @@ class MessageHandlersTest {
         assertTrue(queryHandler.handle(new GetConversationQuery(MARCO, ALICIA)).isEmpty());
     }
 
+    @Test
+    @DisplayName("En el plan gratis el mensaje borrado deja «se eliminó un mensaje»; con plan de pago desaparece; solo quien lo envió lo borra")
+    void deletesMessages() {
+        connections.connect(ANA, MARCO);
+        Long first = commandHandler.handle(new SendMessageCommand(ANA, MARCO, "Uy, no era para ti")).id();
+        Long second = commandHandler.handle(new SendMessageCommand(ANA, MARCO, "Otro")).id();
+        dispatched.clear();
+
+        assertThrows(MessageNotYoursException.class, () -> commandHandler.handle(new DeleteMessageCommand(MARCO, first)));
+
+        commandHandler.handle(new DeleteMessageCommand(ANA, first));
+        MessageDto trace = queryHandler.handle(new GetConversationQuery(MARCO, ANA)).get(0);
+        assertTrue(trace.deleted());
+        assertEquals("", trace.content());
+        assertTrue(((MessageDeletedEvent) dispatched.get(0).pullDomainEvents().get(0)).leavesTrace());
+        assertThrows(IllegalStateException.class, () -> commandHandler.handle(new DeleteMessageCommand(ANA, first)));
+
+        when(subscriptions.deletesMessagesWithoutTrace(ANA)).thenReturn(true);
+        commandHandler.handle(new DeleteMessageCommand(ANA, second));
+        assertEquals(1, queryHandler.handle(new GetConversationQuery(MARCO, ANA)).size());
+        assertFalse(((MessageDeletedEvent) dispatched.get(1).pullDomainEvents().get(0)).leavesTrace());
+    }
+
     private static class InMemoryMessageRepository implements MessageRepository {
         private final List<Message> messages = new ArrayList<>();
+        private long sequence = 1;
+
+        @Override
+        public void delete(Long id) {
+            messages.removeIf(m -> m.getId().equals(id));
+        }
 
         @Override
         public Message save(Message message) {
-            Message stored = new Message((long) messages.size() + 1, message.getSenderId(),
-                    message.getRecipientId(), message.getContent(), message.getSentAt());
+            long id = message.getId() != null ? message.getId() : sequence++;
+            Message stored = new Message(id, message.getSenderId(),
+                    message.getRecipientId(), message.getContent(), message.getSentAt(), message.isDeleted());
+            messages.removeIf(m -> m.getId().equals(id));
             messages.add(stored);
+            messages.sort(java.util.Comparator.comparing(Message::getId));
             return copy(stored);
         }
 
@@ -143,7 +192,7 @@ class MessageHandlersTest {
         }
 
         private Message copy(Message m) {
-            return new Message(m.getId(), m.getSenderId(), m.getRecipientId(), m.getContent(), m.getSentAt());
+            return new Message(m.getId(), m.getSenderId(), m.getRecipientId(), m.getContent(), m.getSentAt(), m.isDeleted());
         }
     }
 

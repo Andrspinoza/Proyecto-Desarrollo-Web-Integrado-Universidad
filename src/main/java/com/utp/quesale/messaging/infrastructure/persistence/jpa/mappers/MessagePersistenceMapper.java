@@ -14,7 +14,8 @@ public class MessagePersistenceMapper {
                 entity.getSender().getId(),
                 entity.getRecipient().getId(),
                 entity.getContent(),
-                entity.getSentAt());
+                entity.getSentAt(),
+                entity.isDeleted());
     }
 
     public MessageJpaEntity toEntity(Message message, StudentJpaEntity sender, StudentJpaEntity recipient) {
@@ -24,6 +25,7 @@ public class MessagePersistenceMapper {
         entity.setRecipient(recipient);
         entity.setContent(message.getContent());
         entity.setSentAt(message.getSentAt());
+        entity.setDeleted(message.isDeleted());
         return entity;
     }
 }

@@ -11,4 +11,6 @@ public interface MessageRepository {
     Optional<Message> findById(Long id);
 
     List<Message> findConversation(Long studentId, Long otherStudentId);
+
+    void delete(Long id);
 }

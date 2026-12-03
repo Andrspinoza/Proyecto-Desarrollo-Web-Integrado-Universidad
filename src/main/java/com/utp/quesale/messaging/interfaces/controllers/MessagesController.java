@@ -1,5 +1,6 @@
 package com.utp.quesale.messaging.interfaces.controllers;
 
+import com.utp.quesale.messaging.application.commands.DeleteMessageCommand;
 import com.utp.quesale.messaging.application.handlers.commands.MessageCommandHandler;
 import com.utp.quesale.messaging.application.handlers.queries.GetConversationQueryHandler;
 import com.utp.quesale.messaging.interfaces.assemblers.MessageResourceAssembler;
@@ -35,6 +36,15 @@ public class MessagesController {
         var dto = commandHandler.handle(MessageResourceAssembler.toSendCommand(studentId, resource));
         return ResponseEntity.created(URI.create("/api/v1/messages/conversations/" + dto.recipientId()))
                 .body(MessageResourceAssembler.toResourceFromDto(dto));
+    }
+
+    @DeleteMapping("/{messageId}")
+    @Operation(summary = "Eliminar un mensaje propio: en el plan gratis queda «se eliminó un mensaje»; con un plan de pago se borra sin rastro")
+    public ResponseEntity<Void> delete(
+            @RequestHeader(RequestHeaders.STUDENT_ID) Long studentId,
+            @PathVariable Long messageId) {
+        commandHandler.handle(new DeleteMessageCommand(studentId, messageId));
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/conversations/{otherStudentId}")
