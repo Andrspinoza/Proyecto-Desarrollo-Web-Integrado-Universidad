@@ -19,6 +19,7 @@ public class MarketplaceAccountPurger {
     public void on(StudentAccountDeletedEvent event) {
         Long id = event.studentId();
         run("delete from ListingReportJpaEntity r where r.reporter.id = :id or r.listing.id in (select l.id from ListingJpaEntity l where l.seller.id = :id)", id);
+        run("delete from ListingPhotoJpaEntity p where p.listing.id in (select l.id from ListingJpaEntity l where l.seller.id = :id)", id);
         run("delete from ListingJpaEntity l where l.seller.id = :id", id);
     }
 
