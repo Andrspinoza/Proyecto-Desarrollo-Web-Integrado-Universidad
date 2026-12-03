@@ -53,3 +53,8 @@ secretGenerator:
   - name: quesale-secret
     envs:
       - secrets.env
+replicas:
+  - name: api
+    count: 3
+  - name: web
+    count: 3
