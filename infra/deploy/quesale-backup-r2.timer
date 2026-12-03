@@ -1,0 +1,8 @@
+[Unit]
+Description=Respaldo diario de MySQL de produccion en K3s a R2 (3 a. m. Lima)
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+Persistent=true
+RandomizedDelaySec=5m
+[Install]
+WantedBy=timers.target
