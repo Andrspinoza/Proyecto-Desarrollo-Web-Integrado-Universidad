@@ -8,4 +8,6 @@ public interface SubscriptionsContextFacade {
     int activeOrganizedMeetupLimit(Long studentId);
 
     boolean seesWhoLikesYou(Long studentId);
+
+    boolean deletesMessagesWithoutTrace(Long studentId);
 }

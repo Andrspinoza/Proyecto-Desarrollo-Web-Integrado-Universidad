@@ -60,6 +60,7 @@ class ConnectionApplicationHandlersTest {
             public int dailyMeetupRequestLimit(Long studentId) { return 3; }
             public int activeOrganizedMeetupLimit(Long studentId) { return 1; }
             public boolean seesWhoLikesYou(Long studentId) { return false; }
+            public boolean deletesMessagesWithoutTrace(Long studentId) { return false; }
         };
         commandHandler = new ConnectionCommandHandler(repository, events, profiles, moderation, plan);
         listHandler = new ListConnectionsQueryHandler(repository, studentId -> true);
@@ -113,6 +114,7 @@ class ConnectionApplicationHandlersTest {
             public int dailyMeetupRequestLimit(Long studentId) { return 3; }
             public int activeOrganizedMeetupLimit(Long studentId) { return 1; }
             public boolean seesWhoLikesYou(Long studentId) { return false; }
+            public boolean deletesMessagesWithoutTrace(Long studentId) { return false; }
         };
         commandHandler = new ConnectionCommandHandler(repository, aggregate -> dispatchedAggregates.incrementAndGet(), customProfiles, moderation, plan);
     }
