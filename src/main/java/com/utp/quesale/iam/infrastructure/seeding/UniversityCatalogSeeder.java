@@ -28,7 +28,8 @@ public class UniversityCatalogSeeder implements ApplicationRunner {
             new CreateUniversityCommand("Universidad César Vallejo", "ucvvirtual.edu.pe"),
             new CreateUniversityCommand("Universidad Nacional Mayor de San Marcos", "unmsm.edu.pe"),
             new CreateUniversityCommand("Universidad Privada Norbert Wiener", "uwiener.edu.pe"),
-            new CreateUniversityCommand("Universidad Nacional de Trujillo", "unitru.edu.pe")
+            new CreateUniversityCommand("Universidad Nacional de Trujillo", "unitru.edu.pe"),
+            new CreateUniversityCommand("Universidad Nacional de Ingeniería", "uni.pe")
     );
 
     private final UniversityRepository repository;
