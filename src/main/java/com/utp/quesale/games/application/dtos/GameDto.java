@@ -7,5 +7,5 @@ import java.time.Instant;
 import java.util.List;
 
 public record GameDto(Long id, GameType type, Long playerOneId, Long playerTwoId, GameStatus status, String state,
-                      Long turnPlayerId, Long winnerId, List<String> legalMoves, Instant updatedAt) {
+                      Long turnPlayerId, Long winnerId, List<String> legalMoves, Instant updatedAt, Instant turnDeadline) {
 }

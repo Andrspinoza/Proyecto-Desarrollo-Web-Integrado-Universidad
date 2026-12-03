@@ -54,6 +54,12 @@ public class GameCommandHandler {
     @Transactional
     public GameDto play(PlayMoveCommand command) {
         Game game = lockedGameOf(command.gameId(), command.playerId());
+        if (game.isTurnExpired(clock.instant())) {
+            game.expireTurn(clock.instant());
+            Game expired = games.save(game);
+            announce(expired);
+            return GameDtoAssembler.toDto(expired, command.playerId());
+        }
         requireMayPlay(command.playerId(), game.opponentOf(command.playerId()));
         game.play(command.playerId(), command.move(), clock.instant());
         Game saved = games.save(game);
@@ -68,6 +74,20 @@ public class GameCommandHandler {
         Game saved = games.save(game);
         announce(saved);
         return GameDtoAssembler.toDto(saved, command.playerId());
+    }
+
+    @Transactional
+    public int expireOverdue() {
+        java.time.Instant now = clock.instant();
+        int expired = 0;
+        for (Game candidate : games.findActiveUpdatedBefore(now.minus(java.time.Duration.ofMinutes(3)), 200)) {
+            Game game = games.findByIdForUpdate(candidate.getId()).orElse(null);
+            if (game == null || !game.isTurnExpired(now)) continue;
+            game.expireTurn(now);
+            announce(games.save(game));
+            expired++;
+        }
+        return expired;
     }
 
     private Game lockedGameOf(Long gameId, Long playerId) {

@@ -101,6 +101,8 @@ class GameRepositoryAdapterTest {
         assertTrue(games.existsActiveBetween(two, one, GameType.CHESS));
         assertFalse(games.existsActiveBetween(one, two, GameType.CONNECT_FOUR));
         assertFalse(games.existsActiveBetween(two, three, GameType.CHESS));
+        assertEquals(2, games.findActiveUpdatedBefore(NOW.plusSeconds(5), 10).size());
+        assertEquals(1, games.findActiveUpdatedBefore(NOW.plusSeconds(5), 1).size());
     }
 
     private Long student(UniversityJpaEntity university, String email, String recordId) {

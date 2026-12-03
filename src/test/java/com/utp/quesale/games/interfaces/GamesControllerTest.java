@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class GamesControllerTest {
     private static final Instant NOW = Instant.parse("2026-12-01T12:00:00Z");
     private static final GameDto GAME = new GameDto(7L, GameType.TIC_TAC_TOE, 1L, 2L, GameStatus.ACTIVE, ".........",
-            1L, null, List.of("0", "1"), NOW);
+            1L, null, List.of("0", "1"), NOW, NOW.plusSeconds(180));
 
     private final GameCommandHandler commands = mock(GameCommandHandler.class);
     private final GameQueryHandler queries = mock(GameQueryHandler.class);
@@ -115,7 +115,7 @@ class GamesControllerTest {
         when(queries.handle(new ListGamesQuery(1L, 2L))).thenReturn(List.of(GAME));
         when(queries.handle(new GetGameQuery(7L, 1L))).thenReturn(GAME);
         when(commands.forfeit(new ForfeitGameCommand(7L, 1L))).thenReturn(new GameDto(7L, GameType.TIC_TAC_TOE, 1L, 2L,
-                GameStatus.FINISHED, ".........", null, 2L, List.of(), NOW));
+                GameStatus.FINISHED, ".........", null, 2L, List.of(), NOW, null));
 
         mockMvc.perform(get("/api/v1/games").param("with", "2").header("X-Student-Id", 1))
                 .andExpect(status().isOk())

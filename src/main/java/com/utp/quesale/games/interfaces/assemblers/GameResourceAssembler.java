@@ -9,6 +9,6 @@ public final class GameResourceAssembler {
 
     public static GameResource toResource(GameDto dto) {
         return new GameResource(dto.id(), dto.type(), dto.playerOneId(), dto.playerTwoId(), dto.status(), dto.state(),
-                dto.turnPlayerId(), dto.winnerId(), dto.legalMoves(), dto.updatedAt());
+                dto.turnPlayerId(), dto.winnerId(), dto.legalMoves(), dto.updatedAt(), dto.turnDeadline());
     }
 }

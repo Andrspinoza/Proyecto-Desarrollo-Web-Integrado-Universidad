@@ -15,5 +15,7 @@ public interface GameRepository {
 
     List<Game> findBetween(Long studentId, Long otherStudentId, int limit);
 
+    List<Game> findActiveUpdatedBefore(java.time.Instant before, int limit);
+
     boolean existsActiveBetween(Long studentId, Long otherStudentId, GameType type);
 }

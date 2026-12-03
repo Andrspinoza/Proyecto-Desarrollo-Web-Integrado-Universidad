@@ -9,6 +9,7 @@ import com.utp.quesale.games.domain.valueobjects.GameStatus;
 import com.utp.quesale.games.domain.valueobjects.GameType;
 import com.utp.quesale.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -63,6 +64,29 @@ public class Game extends AbstractDomainAggregateRoot<Game> {
         } else {
             turnIndex = 1 - turnIndex;
         }
+    }
+
+    public static Duration turnLimitOf(GameType type) {
+        return type == GameType.SUMMIT_JUMP ? Duration.ofMinutes(10) : Duration.ofMinutes(3);
+    }
+
+    public Duration turnLimit() {
+        return turnLimitOf(type);
+    }
+
+    public Instant turnDeadline() {
+        return status == GameStatus.ACTIVE ? updatedAt.plus(turnLimit()) : null;
+    }
+
+    public boolean isTurnExpired(Instant now) {
+        return status == GameStatus.ACTIVE && !now.isBefore(turnDeadline());
+    }
+
+    public void expireTurn(Instant now) {
+        if (!isTurnExpired(now)) throw new IllegalStateException("The turn has not expired");
+        winnerId = playerAt(1 - turnIndex);
+        status = GameStatus.FINISHED;
+        updatedAt = now;
     }
 
     public void forfeit(Long playerId, Instant now) {
