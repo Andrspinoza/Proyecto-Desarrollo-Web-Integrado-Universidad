@@ -85,6 +85,32 @@ class ProfileVisitHandlerTest {
     }
 
     @Test
+    @DisplayName("En el plan gratis da pistas borrosas: inicial, género y si es de tu universidad, sin decir quién es")
+    void freePlanGivesHints() {
+        com.utp.quesale.profiles.domain.aggregates.Student viewer = mock(com.utp.quesale.profiles.domain.aggregates.Student.class);
+        com.utp.quesale.profiles.domain.entities.Profile profile = mock(com.utp.quesale.profiles.domain.entities.Profile.class);
+        when(viewer.getFullName()).thenReturn(new com.utp.quesale.profiles.domain.valueobjects.FullName("Ana", "Pérez"));
+        when(viewer.getProfile()).thenReturn(profile);
+        when(profile.getGender()).thenReturn(com.utp.quesale.profiles.domain.valueobjects.Gender.FEMALE);
+        when(viewer.getUniversityId()).thenReturn(9L);
+        com.utp.quesale.profiles.domain.aggregates.Student me = mock(com.utp.quesale.profiles.domain.aggregates.Student.class);
+        when(me.getUniversityId()).thenReturn(9L);
+        when(students.findById(2L)).thenReturn(java.util.Optional.of(viewer));
+        when(students.findById(1L)).thenReturn(java.util.Optional.of(me));
+        at(NOW).register(2L, 1L);
+
+        ProfileVisitorsDto dto = at(NOW).visitorsOf(1L);
+
+        assertEquals(1, dto.hints().size());
+        ProfileVisitorsDto.Hint hint = dto.hints().get(0);
+        assertEquals("A", hint.initial());
+        assertEquals("FEMALE", hint.gender());
+        assertTrue(hint.sameUniversity());
+        when(subscriptions.seesWhoLikesYou(1L)).thenReturn(true);
+        assertTrue(at(NOW).visitorsOf(1L).hints().isEmpty());
+    }
+
+    @Test
     @DisplayName("No registra ni muestra visitas entre estudiantes bloqueados")
     void ignoresBlockedStudents() {
         when(moderation.isBlocked(2L, 1L)).thenReturn(true);
