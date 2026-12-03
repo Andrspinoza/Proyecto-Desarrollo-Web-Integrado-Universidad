@@ -22,6 +22,8 @@ import com.utp.quesale.profiles.interfaces.acl.ProfilesContextFacade;
 import com.utp.quesale.shared.domain.features.Feature;
 import com.utp.quesale.shared.domain.features.FeatureDisabledException;
 import com.utp.quesale.shared.domain.features.FeatureFlags;
+import com.utp.quesale.academics.application.dtos.AcademicDtos;
+import com.utp.quesale.academics.domain.services.ProfessorRanking;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -111,6 +113,9 @@ class AcademicHandlersTest {
             public List<ProfessorReview> findActiveByProfessor(Long p, int l) {
                 return reviewStore.values().stream().filter(r -> r.isActive() && r.getProfessorId().equals(p)).toList();
             }
+            public List<ProfessorReview> findActiveByUniversity(Long u, int l) {
+                return reviewStore.values().stream().filter(ProfessorReview::isActive).toList();
+            }
         };
         ReportRepository reports = new ReportRepository() {
             public AcademicReport save(AcademicReport r) { reportStore.add(r); return r; }
@@ -187,6 +192,28 @@ class AcademicHandlersTest {
         assertTrue(detail.reviews().stream().noneMatch(r -> r.mine()));
         when(moderation.isBlocked(3L, 2L)).thenReturn(true);
         assertEquals(1, queries.professor(3L, professor).reviewCount());
+    }
+
+    @Test
+    @DisplayName("El ranking ordena por estrellas con ajuste para pocas reseñas, por menor dificultad y por curso")
+    void ranksProfessors() {
+        Long course = commands.addCourse(1L, "Cálculo I").id();
+        Long ramon = commands.addProfessor(1L, "Ramón Pérez").id();
+        Long lucia = commands.addProfessor(1L, "Lucía Torres").id();
+        Long solo = commands.addProfessor(1L, "Uno Solo").id();
+        commands.reviewProfessor(1L, ramon, course, 5, 4, "Explica muy bien la teoria");
+        commands.reviewProfessor(2L, ramon, course, 4, 4, "Exige pero se aprende mucho");
+        commands.reviewProfessor(3L, ramon, null, 5, 5, "El mejor del ciclo sin duda");
+        commands.reviewProfessor(1L, lucia, null, 3, 1, "Facil pero no explica mucho");
+        commands.reviewProfessor(1L, solo, null, 5, 3, "Una sola resena excelente");
+
+        List<AcademicDtos.ProfessorRankingDto> best = queries.ranking(4L, null, ProfessorRanking.Order.BEST);
+        assertEquals(List.of(ramon, solo, lucia), best.stream().map(AcademicDtos.ProfessorRankingDto::id).toList());
+        assertTrue(best.get(0).recommended());
+        assertFalse(best.get(1).recommended());
+        assertEquals("Ramón Pérez", best.get(0).name());
+        assertEquals(lucia, queries.ranking(4L, null, ProfessorRanking.Order.EASIEST).get(0).id());
+        assertEquals(2, queries.ranking(4L, course, null).get(0).reviewCount());
     }
 
     @Test

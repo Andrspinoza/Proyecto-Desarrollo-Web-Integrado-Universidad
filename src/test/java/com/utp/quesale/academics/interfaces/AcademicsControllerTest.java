@@ -64,6 +64,18 @@ class AcademicsControllerTest {
     }
 
     @Test
+    @DisplayName("El ranking de profesores acepta orden y curso")
+    void ranking() throws Exception {
+        when(queries.ranking(1L, 3L, com.utp.quesale.academics.domain.services.ProfessorRanking.Order.EASIEST)).thenReturn(List.of(
+                new com.utp.quesale.academics.application.dtos.AcademicDtos.ProfessorRankingDto(4L, "Ramón Pérez", 4.7, 4.3, 3, true)));
+
+        mockMvc.perform(get("/api/v1/academics/professors/ranking").param("order", "EASIEST").param("courseId", "3").header("X-Student-Id", 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Ramón Pérez"))
+                .andExpect(jsonPath("$[0].recommended").value(true));
+    }
+
+    @Test
     @DisplayName("El detalle del profesor trae su nombre y reseñas sin autor")
     void professorDetail() throws Exception {
         when(queries.professor(1L, 4L)).thenReturn(new ProfessorDetailDto(4L, "Ramón Pérez", 4.5, 3.0, 2,
