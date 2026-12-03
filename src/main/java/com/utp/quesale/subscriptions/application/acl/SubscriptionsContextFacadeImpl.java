@@ -34,6 +34,11 @@ public class SubscriptionsContextFacadeImpl implements SubscriptionsContextFacad
         return planOf(studentId).seesWhoLikesYou();
     }
 
+    @Override
+    public boolean deletesMessagesWithoutTrace(Long studentId) {
+        return planOf(studentId).isPaid();
+    }
+
     private Plan planOf(Long studentId) {
         if (studentId == null || studentId <= 0) return Plan.FREE;
         return subscriptions.handle(new GetMySubscriptionQuery(studentId)).plan();

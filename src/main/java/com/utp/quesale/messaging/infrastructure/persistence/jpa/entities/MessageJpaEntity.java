@@ -34,4 +34,7 @@ public class MessageJpaEntity {
 
     @Column(name = "sent_at", nullable = false, updatable = false)
     private Instant sentAt;
+
+    @Column(nullable = false)
+    private boolean deleted;
 }

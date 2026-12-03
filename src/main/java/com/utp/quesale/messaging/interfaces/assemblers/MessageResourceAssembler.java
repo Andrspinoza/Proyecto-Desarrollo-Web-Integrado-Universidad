@@ -17,6 +17,6 @@ public class MessageResourceAssembler {
     }
 
     public static MessageResource toResourceFromDto(MessageDto dto) {
-        return new MessageResource(dto.id(), dto.senderId(), dto.recipientId(), dto.content(), dto.sentAt());
+        return new MessageResource(dto.id(), dto.senderId(), dto.recipientId(), dto.content(), dto.sentAt(), dto.deleted());
     }
 }

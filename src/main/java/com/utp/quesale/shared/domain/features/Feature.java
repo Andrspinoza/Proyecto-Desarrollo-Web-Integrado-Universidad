@@ -9,7 +9,8 @@ public enum Feature {
     CONFESSIONS,
     CHAT_EXTRAS,
     ACADEMICS,
-    ACCOUNT_DELETION;
+    ACCOUNT_DELETION,
+    MESSAGE_DELETION;
 
     public String key() {
         return name().toLowerCase(Locale.ROOT).replace('_', '-');

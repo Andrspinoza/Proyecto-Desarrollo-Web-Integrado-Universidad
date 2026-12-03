@@ -51,4 +51,10 @@ public class MessageRepositoryAdapter implements MessageRepository {
                 .map(mapper::toDomain)
                 .toList();
     }
+
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        repository.deleteById(id);
+    }
 }
