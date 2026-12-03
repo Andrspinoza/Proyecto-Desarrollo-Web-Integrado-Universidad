@@ -181,6 +181,7 @@ Estados: ✅ decidida · 🟡 propuesta, se puede cambiar · ❓ pendiente · �
 | D-37 | ✅ | Términos y privacidad versionados: aceptación obligatoria al registrarse y al entrar si cambia la versión | Ley 29733 |
 | D-38 | ✅ | Desde 16 años, con fecha de nacimiento obligatoria al registrarse y sin poder cambiarla; de 16 a 17 años, modo menor: Descubrir, perfiles, conexiones y salidas sociales solo con su mismo grupo de edad, sin preferencia romántica | Universitarios menores de edad y su protección |
 | D-39 | ✅ | Solicitudes de conexión entre universidades permitidas (antes solo misma universidad). Plan gratis: 5 solicitudes cada 48 h a la misma universidad y 2 a otras; los planes de pago sin límite. Aceptar una solicitud recibida no consume cupo | Pedido de André (3-dic): socializar entre universidades con un límite que invite a Premium |
+| D-40 | ✅ | Bandeja de avisos guardados (`GET /notifications`): solicitudes, match, mensajes (agrupados por persona), planes, turno de juego, respuestas a tus confesiones (sin autor) y visitas al perfil (en FREE solo la inicial y foto borrosa; con Premium se ve quién fue). Se entregan en vivo por `/user/queue/notifications` y la campana abre esa bandeja | Pedido de André (3-dic): la campana no debe llevar a Conexiones |
 
 **Cómo cambia una decisión:** no se borra. Su fila pasa a ⛔ «reemplazada por D-NN», se
 agrega la fila nueva y se anota en el Registro de cambios (sección 15). Si una decisión no está
