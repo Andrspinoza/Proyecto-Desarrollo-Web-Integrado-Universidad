@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: quesale
 resources:
   - ../../base
+  - mysql-replica.yaml
 patches:
   - target:
       kind: StatefulSet
