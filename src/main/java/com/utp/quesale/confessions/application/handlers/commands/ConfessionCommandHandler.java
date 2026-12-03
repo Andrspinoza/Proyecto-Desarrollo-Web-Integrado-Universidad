@@ -19,6 +19,8 @@ import com.utp.quesale.confessions.domain.valueobjects.ReportTarget;
 import com.utp.quesale.profiles.interfaces.acl.ProfilesContextFacade;
 import com.utp.quesale.shared.domain.features.Feature;
 import com.utp.quesale.shared.domain.features.FeatureFlags;
+import com.utp.quesale.confessions.domain.events.ConfessionRepliedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,9 +40,12 @@ public class ConfessionCommandHandler {
     private final ConfessionAccess access;
     private final FeatureFlags features;
     private final Clock clock;
+    private final ApplicationEventPublisher publisher;
 
     public ConfessionCommandHandler(ConfessionRepository confessions, ReplyRepository replies, ContentReportRepository reports,
-                                    ProfilesContextFacade profiles, ConfessionAccess access, FeatureFlags features, Clock clock) {
+                                    ProfilesContextFacade profiles, ConfessionAccess access, FeatureFlags features, Clock clock,
+                                    ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
         this.confessions = confessions;
         this.replies = replies;
         this.reports = reports;
@@ -74,7 +79,10 @@ public class ConfessionCommandHandler {
     public Long reply(ReplyCommand command) {
         Confession confession = access.visibleTo(command.confessionId(), command.authorId());
         ConfessionReply reply = ConfessionReply.write(confession, command.authorId(), command.text(), command.reveal(), clock.instant());
-        return replies.save(reply).getId();
+        Long id = replies.save(reply).getId();
+        if (!confession.isWrittenBy(command.authorId()))
+            publisher.publishEvent(new ConfessionRepliedEvent(confession.getId(), confession.getAuthorId(), command.authorId(), clock.instant()));
+        return id;
     }
 
     @Transactional
