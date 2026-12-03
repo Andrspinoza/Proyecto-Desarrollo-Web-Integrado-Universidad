@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class TermsFlowIntegrationTest {
     @Autowired WebApplicationContext context;
     @Autowired UniversityRepository universities;
+    @Autowired AccountJpaRepository accounts;
     @MockitoBean VerificationEmailSender sender;
 
     @Test
@@ -36,6 +37,9 @@ class TermsFlowIntegrationTest {
         mvc.perform(post("/api/v1/auth/register").contentType("application/json")
                 .content(body(universityId, "no@terminos.edu", ",\"acceptedTerms\":false")))
                 .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/auth/register").contentType("application/json")
+                .content(body(universityId, "sin@terminos.edu", "")))
+                .andExpect(status().isBadRequest());
 
         Long accepted = register(mvc, universityId, "si@terminos.edu", ",\"acceptedTerms\":true");
         mvc.perform(get("/api/v1/legal/terms").header("X-Student-Id", accepted))
@@ -43,7 +47,10 @@ class TermsFlowIntegrationTest {
                 .andExpect(jsonPath("$.acceptedVersion").value("2026-12-02"))
                 .andExpect(jsonPath("$.mustAccept").value(false));
 
-        Long older = register(mvc, universityId, "antiguo@terminos.edu", "");
+        Long older = register(mvc, universityId, "antiguo@terminos.edu", ",\"acceptedTerms\":true");
+        AccountEntity account = accounts.findAll().stream().filter(a -> a.getStudentId().equals(older)).findFirst().orElseThrow();
+        account.acceptTerms("2025-01-01", java.time.Instant.parse("2025-01-01T00:00:00Z"));
+        accounts.save(account);
         mvc.perform(get("/api/v1/legal/terms").header("X-Student-Id", older))
                 .andExpect(jsonPath("$.mustAccept").value(true));
         mvc.perform(post("/api/v1/legal/terms/accept").header("X-Student-Id", older)

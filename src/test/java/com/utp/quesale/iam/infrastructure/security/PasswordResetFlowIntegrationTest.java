@@ -36,7 +36,7 @@ class PasswordResetFlowIntegrationTest {
         var jwt = new JwtService("a-secret-with-at-least-32-bytes-long");
         var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(new JwtHttpFilter(jwt, true)).build();
         String registration = "{\"universityId\":" + university.getId()
-                + ",\"email\":\"ana@reset.edu\",\"password\":\"Vieja-clave-1\",\"firstName\":\"Ana\",\"lastName\":\"Perez\",\"birthDate\":\"2004-05-10\"}";
+                + ",\"email\":\"ana@reset.edu\",\"password\":\"Vieja-clave-1\",\"firstName\":\"Ana\",\"lastName\":\"Perez\",\"birthDate\":\"2004-05-10\",\"acceptedTerms\":true}";
         mvc.perform(post("/api/v1/auth/register").contentType("application/json").content(registration)).andExpect(status().isCreated());
         var verificationCode = ArgumentCaptor.forClass(String.class);
         verify(verificationSender, timeout(3000)).send(anyString(), anyString(), verificationCode.capture());
