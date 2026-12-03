@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: quesale
 resources:
   - ../../base
+  - mysql-replica.yaml
 patches:
   - target:
       kind: StatefulSet
@@ -53,3 +54,8 @@ secretGenerator:
   - name: quesale-secret
     envs:
       - secrets.env
+replicas:
+  - name: api
+    count: 3
+  - name: web
+    count: 3
