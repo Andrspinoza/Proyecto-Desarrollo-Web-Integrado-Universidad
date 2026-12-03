@@ -53,6 +53,8 @@ public final class AcademicRepositories {
         boolean existsByAuthor(Long professorId, Long authorId);
 
         List<ProfessorReview> findActiveByProfessor(Long professorId, int limit);
+
+        List<ProfessorReview> findActiveByUniversity(Long universityId, int limit);
     }
 
     public interface ReportRepository {

@@ -120,6 +120,7 @@ class AcademicRepositoriesTest {
 
         assertTrue(reviews.existsByAuthor(profesor.getId(), student));
         assertEquals(1, reviews.findActiveByProfessor(profesor.getId(), 10).size());
+        assertEquals(1, reviews.findActiveByUniversity(university, 10).size());
         assertTrue(reports.exists(ReportTarget.REVIEW, first.getId(), other));
         assertEquals(1, reports.count(ReportTarget.REVIEW, first.getId()));
         assertEquals(0, reports.count(ReportTarget.MATERIAL, first.getId()));
