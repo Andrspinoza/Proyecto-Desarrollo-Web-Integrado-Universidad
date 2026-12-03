@@ -21,9 +21,10 @@ Solo André edita este archivo, en el último commit de cada PR.
 | Olvidé mi contraseña | ✅ | #50 | `POST /auth/forgot-password` (202 exista o no la cuenta) y `POST /auth/reset-password`; token de un solo uso, solo se guarda su hash, vence en 1 h; el enlace apunta a `/restablecer` de la web app |
 | Verificación con código de 6 dígitos | ✅ | #64 | El correo trae un código, sin enlaces; vence en 15 min, 5 intentos y solo vale el último; `confirm` recibe `email` y `code` y tiene límite por dirección (D-26) |
 | Catálogo de universidades | ✅ | #49 | UTP, UPC, UTEC, Ulima, USIL, UPN y PUCP, un dominio de correo por universidad; sembrado con `SEED_UNIVERSITIES=true` |
+| UNI en el catálogo | 🔨 PR abierto | #92 | Universidad Nacional de Ingeniería con el dominio de alumnos `uni.pe` (`uni.edu.pe` es de docentes y personal) |
 | Eliminar cuenta (D-36) | 🔨 | #82 | Con contraseña desactiva y borra a los 30 días (cancelable); «Eliminar ahora» con código y `ELIMINAR`; cada contexto borra lo suyo y `students` queda anonimizado; bandera `FEATURE_ACCOUNT_DELETION` |
 | Términos y privacidad (D-37) | 🔨 | #82 | Versión aceptada en `auth_accounts`; `GET/POST /legal/terms`; fecha de nacimiento obligatoria al registrarse (16+) |
 
 **Siguiente paso:** probar #82 con la copia de producción en `quesale-prueba` y desplegar con `FEATURE_ACCOUNT_DELETION=true` junto con el frontend
 
-**Última actualización:** 2026-12-02 · André
+**Última actualización:** 2026-12-03 · André
