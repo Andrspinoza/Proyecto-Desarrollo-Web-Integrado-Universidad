@@ -88,7 +88,8 @@ class MarketplaceHandlersTest {
                 return reportStore.stream().filter(r -> r.getListingId().equals(listingId)).count();
             }
         };
-        ListingAccess access = new ListingAccess(listings, moderation, profiles, features);
+        ListingAccess access = new ListingAccess(listings, moderation, profiles, features,
+                mock(com.utp.quesale.marketplace.domain.repositories.ListingPhotoRepository.class));
         commands = new ListingCommandHandler(listings, reports, profiles, access, features, Clock.fixed(NOW, ZoneOffset.UTC));
         queries = new ListingQueryHandler(listings, access, moderation, profiles, features);
     }
