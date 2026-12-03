@@ -1,0 +1,7 @@
+[Unit]
+Description=Snapshot de etcd de K3s a R2 cada 6 horas
+[Timer]
+OnCalendar=*-*-* 00/6:30:00
+Persistent=true
+[Install]
+WantedBy=timers.target
