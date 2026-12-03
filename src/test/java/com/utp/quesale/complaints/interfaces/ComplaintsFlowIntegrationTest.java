@@ -25,6 +25,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ComplaintsFlowIntegrationTest {
     @Autowired
     WebApplicationContext context;
+    @Autowired
+    com.utp.quesale.iam.infrastructure.security.JwtService jwt;
     @MockitoBean
     ComplaintNotifier notifier;
 
@@ -32,7 +34,7 @@ class ComplaintsFlowIntegrationTest {
     @DisplayName("Cualquiera puede registrar una hoja sin sesión; datos incompletos responden 400")
     void filesWithoutSession() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context)
-                .addFilters(context.getBean(com.utp.quesale.iam.infrastructure.security.JwtHttpFilter.class)).build();
+                .addFilters(new com.utp.quesale.iam.infrastructure.security.JwtHttpFilter(jwt, true)).build();
         String body = """
                 {"fullName":"Ana Pérez","documentType":"DNI","documentNumber":"12345678","address":"Av. Lima 123",
                  "phone":"987654321","email":"ana@correo.pe","item":"SERVICE","amountCents":490,

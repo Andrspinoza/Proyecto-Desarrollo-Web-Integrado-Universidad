@@ -43,6 +43,21 @@ public class JwtHttpFilter extends OncePerRequestFilter {
         if (authorization != null && authorization.startsWith("Bearer ")) {
             try { id = jwt.verify(authorization.substring(7)); } catch (IllegalStateException ignored) { }
         }
+        if (id == null && "POST".equals(method) && path.equals("/api/v1/suggestions")) {
+            chain.doFilter(new HttpServletRequestWrapper(request) {
+                @Override public String getHeader(String name) {
+                    return "X-Student-Id".equalsIgnoreCase(name) ? null : super.getHeader(name);
+                }
+                @Override public Enumeration<String> getHeaders(String name) {
+                    return "X-Student-Id".equalsIgnoreCase(name) ? Collections.emptyEnumeration() : super.getHeaders(name);
+                }
+                @Override public Enumeration<String> getHeaderNames() {
+                    return Collections.enumeration(Collections.list(super.getHeaderNames()).stream()
+                            .filter(n -> !"X-Student-Id".equalsIgnoreCase(n)).toList());
+                }
+            }, response);
+            return;
+        }
         if (id == null) { response.sendError(401); return; }
         final String studentId = id.toString();
         chain.doFilter(new HttpServletRequestWrapper(request) {
