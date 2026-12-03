@@ -85,7 +85,7 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer 
                     if (headers.getUser() == null) throw new IllegalArgumentException("Unauthorized websocket");
                     String destination = headers.getDestination();
                     if (destination == null || (StompCommand.SUBSCRIBE.equals(headers.getCommand())
-                            && !destination.matches("/user/queue/(messages|notifications|matches|calls|communities|errors|games|chat-extras)"))
+                            && !destination.matches("/user/queue/(messages|notifications|matches|calls|communities|errors|games|chat-extras|message-deletions)"))
                             || (StompCommand.SEND.equals(headers.getCommand()) && !destination.equals("/app/calls/signal")))
                         throw new IllegalArgumentException("Forbidden destination");
                 }
