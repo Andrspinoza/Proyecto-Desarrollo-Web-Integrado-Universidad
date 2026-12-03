@@ -3,10 +3,28 @@ kind: Kustomization
 namespace: quesale
 resources:
   - ../../base
+patches:
+  - target:
+      kind: StatefulSet
+      name: mysql
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/affinity
+        value:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values: ["node3"]
 images:
   - name: quesale-api
     newName: ghcr.io/andrspinoza/quesale-api
     newTag: latest
+  - name: quesale-web
+    newName: quesale-web
+    newTag: "202612030801"
 configMapGenerator:
   - name: quesale-config
     literals:
@@ -27,6 +45,7 @@ configMapGenerator:
       - FEATURE_CONFESSIONS=true
       - FEATURE_CHAT_EXTRAS=true
       - FEATURE_ACADEMICS=true
+      - FEATURE_ACCOUNT_DELETION=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
       - SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
 secretGenerator:
