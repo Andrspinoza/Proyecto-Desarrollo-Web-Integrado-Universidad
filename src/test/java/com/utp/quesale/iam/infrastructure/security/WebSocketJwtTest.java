@@ -34,7 +34,7 @@ class WebSocketJwtTest {
         assertEquals("42", headers.getUser().getName());
     }
     @Test void canSubscribeToEveryQueueTheFrontendUses() {
-        for (String queue : new String[]{"messages", "matches", "calls", "communities", "games", "chat-extras"}) {
+        for (String queue : new String[]{"messages", "matches", "calls", "communities", "games", "chat-extras", "notifications", "message-deletions"}) {
             var headers = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
             headers.setUser(() -> "42"); headers.setDestination("/user/queue/" + queue);
             assertDoesNotThrow(() -> interceptor().preSend(frame(headers), null), queue);
