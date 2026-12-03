@@ -6,12 +6,20 @@ import com.utp.quesale.marketplace.domain.services.ProhibitedContentPolicy;
 import com.utp.quesale.marketplace.domain.valueobjects.ListingCategory;
 import com.utp.quesale.marketplace.domain.valueobjects.ListingStatus;
 
+import java.text.Normalizer;
 import java.time.Instant;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Listing {
     public static final int MAX_TITLE = 80;
     public static final int MAX_DESCRIPTION = 1000;
     public static final long MAX_PRICE_CENTS = 10_000_000L;
+    public static final int MAX_HASHTAGS = 8;
+    private static final Pattern HASHTAG = Pattern.compile("#([\\p{L}\\p{N}_]{2,30})");
 
     private final Long id;
     private final Long sellerId;
@@ -75,6 +83,15 @@ public class Listing {
         if (status != ListingStatus.ACTIVE) return;
         status = ListingStatus.HIDDEN;
         updatedAt = now;
+    }
+
+    public List<String> hashtags() {
+        Set<String> tags = new LinkedHashSet<>();
+        Matcher matcher = HASHTAG.matcher(title + " " + description);
+        while (matcher.find() && tags.size() < MAX_HASHTAGS) {
+            tags.add(Normalizer.normalize(matcher.group(1).toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}+", ""));
+        }
+        return List.copyOf(tags);
     }
 
     public boolean isSoldBy(Long studentId) {

@@ -35,6 +35,16 @@ class ListingTest {
     }
 
     @Test
+    @DisplayName("Toma los hashtags del título y la descripción, sin tildes ni repetidos y con un máximo")
+    void readsHashtags() {
+        Listing listing = Listing.publish(1L, 9L, ListingCategory.BOOK, "Libro #Cálculo #ingeniería", "Como nuevo #calculo #UTP #a", 6000, NOW);
+
+        assertEquals(java.util.List.of("calculo", "ingenieria", "utp"), listing.hashtags());
+        assertEquals(Listing.MAX_HASHTAGS, Listing.publish(1L, 9L, ListingCategory.CLASS, "Varios",
+                "#uno #dos #tres #cuatro #cinco #seis #siete #ocho #nueve", 0, NOW).hashtags().size());
+    }
+
+    @Test
     @DisplayName("Rechaza título corto o largo, descripción enorme, precio fuera de rango y datos vacíos")
     void rejectsInvalidData() {
         assertThrows(IllegalArgumentException.class, () -> Listing.publish(1L, 9L, ListingCategory.BOOK, "ab", "", 0, NOW));
