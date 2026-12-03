@@ -110,7 +110,7 @@ class AccountDeletionFlowIntegrationTest {
 
     private Long register(String email, String name) throws Exception {
         String body = "{\"universityId\":" + universityId + ",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD
-                + "\",\"firstName\":\"" + name + "\",\"lastName\":\"Prueba\",\"birthDate\":\"2004-05-10\"}";
+                + "\",\"firstName\":\"" + name + "\",\"lastName\":\"Prueba\",\"birthDate\":\"2004-05-10\",\"acceptedTerms\":true}";
         JsonNode response = json.readTree(mvc.perform(post("/api/v1/auth/register").contentType("application/json").content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
         return response.get("studentId").asLong();
