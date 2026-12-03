@@ -52,45 +52,50 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main'
+    needs: image
     runs-on: ubuntu-latest
     environment: production
     permissions:
       contents: read
     env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      K3S_HOST: ${{ secrets.K3S_HOST }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: maven
-
-      - name: Empaquetar
-        run: sh ./mvnw -B -q -DskipTests package
+      - name: Saltar si main ya avanzó
+        id: vigente
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          vigente="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$vigente" != "$COMMIT_SHA" ]; then
+            echo "main ya está en $vigente; no despliego $COMMIT_SHA, que es más viejo"
+            echo "desplegar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "desplegar=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Llave SSH
+        if: steps.vigente.outputs.desplegar == 'true'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          K3S_KNOWN_HOSTS: ${{ secrets.K3S_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$K3S_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      - name: Desplegar con respaldo y reversión automática
+      - name: Desplegar en K3s con respaldo y reversión automática
+        if: steps.vigente.outputs.desplegar == 'true'
         env:
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          jar="$(ls target/quesale-api-*.jar | grep -v original | head -1)"
-          sum="$(sha256sum "$jar" | cut -d' ' -f1)"
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" "deploy $COMMIT_SHA $sum" < "$jar"
+            "root@$K3S_HOST" "deploy-api $COMMIT_SHA"
 
       - name: Comprobar la API publicada
+        if: steps.vigente.outputs.desplegar == 'true'
         env:
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
         run: |
