@@ -72,6 +72,34 @@ class StudentPhotoIntegrationTest {
         mvc.perform(get("/api/v1/students/me").header("X-Student-Id", 1)).andExpect(jsonPath("$.photoUrl").doesNotExist());
     }
 
+    @Test void galleryKeepsUpToFiveExtraPhotosShownInTheProfile() throws Exception {
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        var university = universities.save(new University("Galeria U", new EmailDomain("galeria.edu")));
+        String created = mvc.perform(post("/api/v1/students").contentType("application/json").content(
+                "{\"universityId\":" + university.getId() + ",\"email\":\"gali@galeria.edu\",\"firstName\":\"Gali\",\"lastName\":\"Perez\",\"birthDate\":\"2004-05-10\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        Integer id = com.jayway.jsonpath.JsonPath.read(created, "$.id");
+        String first = null;
+        for (int i = 0; i < 5; i++) {
+            var added = mvc.perform(multipart("/api/v1/students/me/gallery")
+                            .file(new MockMultipartFile("file", "g.jpg", "image/jpeg", jpeg())).header("X-Student-Id", id))
+                    .andExpect(status().isCreated()).andReturn();
+            if (first == null) first = com.jayway.jsonpath.JsonPath.read(added.getResponse().getContentAsString(), "$.photoUrl");
+        }
+        mvc.perform(multipart("/api/v1/students/me/gallery")
+                        .file(new MockMultipartFile("file", "g.jpg", "image/jpeg", jpeg())).header("X-Student-Id", id))
+                .andExpect(status().isConflict());
+        mvc.perform(get("/api/v1/students/me").header("X-Student-Id", id))
+                .andExpect(jsonPath("$.galleryUrls.length()").value(5))
+                .andExpect(jsonPath("$.galleryUrls[0]").value(first));
+        mvc.perform(get(first)).andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"));
+        String key = first.substring(first.lastIndexOf('/') + 1);
+        mvc.perform(delete("/api/v1/students/me/gallery/" + key).header("X-Student-Id", id)).andExpect(status().isNoContent());
+        mvc.perform(get(first)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/students/me/gallery/" + key).header("X-Student-Id", id)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/students/me").header("X-Student-Id", id)).andExpect(jsonPath("$.galleryUrls.length()").value(4));
+    }
+
     @Test void aFileThatIsNotAnImageIsRejectedEvenWithAnImageName() throws Exception {
         MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
         var university = universities.save(new University("Foto Dos U", new EmailDomain("fotodos.edu")));

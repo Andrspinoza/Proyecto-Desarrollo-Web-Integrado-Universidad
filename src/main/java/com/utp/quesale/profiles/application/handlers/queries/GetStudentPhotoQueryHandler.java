@@ -14,14 +14,21 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class GetStudentPhotoQueryHandler {
     private final StudentPhotoRepository photos;
+    private final com.utp.quesale.profiles.domain.repositories.StudentGalleryRepository gallery;
 
-    public GetStudentPhotoQueryHandler(StudentPhotoRepository photos) {
+    public GetStudentPhotoQueryHandler(StudentPhotoRepository photos,
+                                       com.utp.quesale.profiles.domain.repositories.StudentGalleryRepository gallery) {
         this.photos = photos;
+        this.gallery = gallery;
+    }
+
+    public java.util.List<String> galleryOf(Long studentId) {
+        return gallery.keysOf(studentId);
     }
 
     public StudentPhoto byKey(String key) {
         if (key == null || key.isBlank()) throw new PhotoNotFoundException();
-        return photos.findByKey(key).orElseThrow(PhotoNotFoundException::new);
+        return photos.findByKey(key).or(() -> gallery.findByKey(key)).orElseThrow(PhotoNotFoundException::new);
     }
 
     public Optional<String> keyOf(Long studentId) {

@@ -26,6 +26,8 @@ public class ProfilesAccountPurger {
                 .setParameter("id", id).executeUpdate();
         entityManager.createQuery("delete from StudentPhotoJpaEntity p where p.studentId = :id")
                 .setParameter("id", id).executeUpdate();
+        entityManager.createQuery("delete from StudentGalleryPhotoJpaEntity g where g.student.id = :id")
+                .setParameter("id", id).executeUpdate();
         StudentJpaEntity student = entityManager.find(StudentJpaEntity.class, id);
         if (student == null) return;
         student.setProfile(null);

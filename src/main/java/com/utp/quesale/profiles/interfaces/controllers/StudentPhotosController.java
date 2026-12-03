@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,10 +31,13 @@ public class StudentPhotosController {
 
     private final StudentPhotoCommandHandler commands;
     private final GetStudentPhotoQueryHandler queries;
+    private final com.utp.quesale.profiles.application.handlers.commands.StudentGalleryCommandHandler gallery;
 
-    public StudentPhotosController(StudentPhotoCommandHandler commands, GetStudentPhotoQueryHandler queries) {
+    public StudentPhotosController(StudentPhotoCommandHandler commands, GetStudentPhotoQueryHandler queries,
+                                   com.utp.quesale.profiles.application.handlers.commands.StudentGalleryCommandHandler gallery) {
         this.commands = commands;
         this.queries = queries;
+        this.gallery = gallery;
     }
 
     public record PhotoResource(String photoUrl) {}
@@ -57,6 +61,26 @@ public class StudentPhotosController {
     @Operation(summary = "Quitar mi foto de perfil")
     public void delete(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId) {
         commands.delete(studentId);
+    }
+
+    @PostMapping(value = "/api/v1/students/me/gallery", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Agregar una foto a mi galería",
+            description = "Hasta 5 fotos además de la de perfil; JPEG, PNG o WebP de hasta 1 MB en el campo `file`. Se ven en el carrusel de tu perfil.")
+    public PhotoResource addToGallery(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId,
+                                      @RequestParam("file") MultipartFile file) {
+        try {
+            return new PhotoResource(PHOTO_PATH + gallery.add(studentId, file.getBytes()));
+        } catch (IOException ex) {
+            throw new IllegalArgumentException("Photo could not be read");
+        }
+    }
+
+    @DeleteMapping("/api/v1/students/me/gallery/{key}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Quitar una foto de mi galería")
+    public void removeFromGallery(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId, @PathVariable String key) {
+        gallery.remove(studentId, key);
     }
 
     @GetMapping("/api/v1/photos/{key}")

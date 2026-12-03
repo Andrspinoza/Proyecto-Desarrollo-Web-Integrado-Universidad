@@ -41,9 +41,11 @@ public class StudentsController {
         boolean owner = resource.id() != null && resource.id().equals(viewerStudentId);
         boolean visible = resource.profile() != null && resource.profile().visibility() != null;
         if (!owner && !visible) return resource;
+        StudentResource withGallery = resource.withGalleryUrls(photoHandler.galleryOf(resource.id()).stream()
+                .map(key -> StudentPhotosController.PHOTO_PATH + key).toList());
         return photoHandler.keyOf(resource.id())
-                .map(key -> resource.withPhotoUrl(StudentPhotosController.PHOTO_PATH + key))
-                .orElse(resource);
+                .map(key -> withGallery.withPhotoUrl(StudentPhotosController.PHOTO_PATH + key))
+                .orElse(withGallery);
     }
 
     @PostMapping
