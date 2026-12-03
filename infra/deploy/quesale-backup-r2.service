@@ -1,0 +1,5 @@
+[Unit]
+Description=Respaldo diario de MySQL de produccion en K3s a R2
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/quesale-backup-r2

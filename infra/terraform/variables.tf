@@ -69,5 +69,5 @@ variable "old_tunnel_id" {
 variable "production_on_k3s" {
   description = "true apunta que-sale.me al túnel de K3s; false lo deja en la VPS 1"
   type        = bool
-  default     = false
+  default     = true
 }
