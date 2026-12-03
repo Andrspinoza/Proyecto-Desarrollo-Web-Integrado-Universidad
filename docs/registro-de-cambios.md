@@ -30,3 +30,4 @@ Una fila por cada cambio de regla, decisión o modelo. Las decisiones están en 
 | 2026-12-03 | André | D-39 | Cupo de solicitudes del plan gratis y solicitudes entre universidades (se registró primero como D-36, número ya usado por eliminar cuenta) |
 | 2026-12-03 | André | D-40 | Bandeja de avisos |
 | 2026-12-03 | André | D-41 | Borrar mensajes en el chat privado |
+| 2026-12-03 | André | D-42 | Libro de Reclamaciones virtual |
