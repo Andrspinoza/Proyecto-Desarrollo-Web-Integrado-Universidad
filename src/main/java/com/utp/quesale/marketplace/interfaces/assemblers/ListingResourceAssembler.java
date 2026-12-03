@@ -9,6 +9,6 @@ public final class ListingResourceAssembler {
 
     public static ListingResource toResource(ListingDto dto) {
         return new ListingResource(dto.id(), dto.sellerId(), dto.sellerName(), dto.category(), dto.title(),
-                dto.description(), dto.priceCents(), dto.status(), dto.mine(), dto.createdAt());
+                dto.description(), dto.priceCents(), dto.status(), dto.mine(), dto.createdAt(), dto.tags());
     }
 }

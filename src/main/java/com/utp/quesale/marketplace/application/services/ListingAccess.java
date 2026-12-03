@@ -40,6 +40,6 @@ public class ListingAccess {
         return new ListingDto(listing.getId(), listing.getSellerId(),
                 profiles.firstNameOfStudent(listing.getSellerId()).orElse(""), listing.getCategory(), listing.getTitle(),
                 listing.getDescription(), listing.getPriceCents(), listing.getStatus(), listing.isSoldBy(viewerId),
-                listing.getCreatedAt());
+                listing.getCreatedAt(), listing.hashtags());
     }
 }
