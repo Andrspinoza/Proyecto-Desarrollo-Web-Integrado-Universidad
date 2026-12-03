@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ListingsControllerTest {
     private static final Instant NOW = Instant.parse("2026-12-01T12:00:00Z");
     private static final ListingDto BOOK = new ListingDto(5L, 1L, "Ana", ListingCategory.BOOK, "Cálculo", "Casi nuevo", 6000,
-            ListingStatus.ACTIVE, true, NOW);
+            ListingStatus.ACTIVE, true, NOW, java.util.List.of("calculo"));
 
     private final ListingCommandHandler commands = mock(ListingCommandHandler.class);
     private final ListingQueryHandler queries = mock(ListingQueryHandler.class);
@@ -62,7 +62,8 @@ class ListingsControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/v1/listings/5"))
                 .andExpect(jsonPath("$.sellerName").value("Ana"))
-                .andExpect(jsonPath("$.mine").value(true));
+                .andExpect(jsonPath("$.mine").value(true))
+                .andExpect(jsonPath("$.tags[0]").value("calculo"));
     }
 
     @Test
