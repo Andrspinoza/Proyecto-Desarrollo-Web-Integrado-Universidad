@@ -4,8 +4,10 @@ import com.utp.quesale.academics.application.dtos.AcademicDtos.CatalogDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.MaterialDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.MaterialFileDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.ProfessorDetailDto;
+import com.utp.quesale.academics.application.dtos.AcademicDtos.ProfessorRankingDto;
 import com.utp.quesale.academics.application.handlers.AcademicCommandHandler;
 import com.utp.quesale.academics.application.handlers.AcademicQueryHandler;
+import com.utp.quesale.academics.domain.services.ProfessorRanking;
 import com.utp.quesale.academics.domain.valueobjects.MaterialKind;
 import com.utp.quesale.academics.domain.valueobjects.ReportReason;
 import com.utp.quesale.academics.domain.valueobjects.ReportTarget;
@@ -84,6 +86,14 @@ public class AcademicsController {
     @Operation(summary = "Agregar un profesor con su nombre real", description = "Si ya existe con el mismo nombre, devuelve el existente.")
     public CatalogDto addProfessor(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId, @Valid @RequestBody NameResource resource) {
         return commands.addProfessor(studentId, resource.name());
+    }
+
+    @GetMapping("/professors/ranking")
+    @Operation(summary = "Ranking de profesores de tu universidad", description = "BEST ordena por estrellas con un ajuste para pocas resenas; EASIEST por menor dificultad. Se puede filtrar por curso.")
+    public List<ProfessorRankingDto> ranking(@RequestHeader(RequestHeaders.STUDENT_ID) Long studentId,
+                                             @RequestParam(value = "courseId", required = false) Long courseId,
+                                             @RequestParam(value = "order", required = false) ProfessorRanking.Order order) {
+        return queries.ranking(studentId, courseId, order);
     }
 
     @GetMapping("/professors/{id}")

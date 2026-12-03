@@ -19,4 +19,6 @@ public interface ReviewJpaRepository extends JpaRepository<ReviewJpaEntity, Long
     boolean existsByProfessor_IdAndAuthor_Id(Long professorId, Long authorId);
 
     List<ReviewJpaEntity> findByProfessor_IdAndStatusOrderByCreatedAtDesc(Long professorId, ContentStatus status, Pageable pageable);
+
+    List<ReviewJpaEntity> findByProfessor_University_IdAndStatusOrderByCreatedAtDesc(Long universityId, ContentStatus status, Pageable pageable);
 }

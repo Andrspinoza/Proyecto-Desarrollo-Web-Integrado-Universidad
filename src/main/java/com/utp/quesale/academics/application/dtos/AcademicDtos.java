@@ -23,6 +23,10 @@ public final class AcademicDtos {
                                      List<ReviewDto> reviews) {
     }
 
+    public record ProfessorRankingDto(Long id, String name, double averageRating, double averageDifficulty, int reviewCount,
+                                      boolean recommended) {
+    }
+
     public record MaterialFileDto(byte[] data, String contentType, String title) {
     }
 }

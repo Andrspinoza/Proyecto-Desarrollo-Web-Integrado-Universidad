@@ -61,6 +61,13 @@ public class ReviewRepositoryAdapter implements ReviewRepository {
                 .stream().map(ReviewRepositoryAdapter::toDomain).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProfessorReview> findActiveByUniversity(Long universityId, int limit) {
+        return repository.findByProfessor_University_IdAndStatusOrderByCreatedAtDesc(universityId, ContentStatus.ACTIVE, PageRequest.of(0, limit))
+                .stream().map(ReviewRepositoryAdapter::toDomain).toList();
+    }
+
     private static ProfessorReview toDomain(ReviewJpaEntity entity) {
         return new ProfessorReview(entity.getId(), entity.getProfessor().getId(),
                 entity.getCourse() == null ? null : entity.getCourse().getId(), entity.getAuthor().getId(), entity.getRating(),

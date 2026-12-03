@@ -4,6 +4,7 @@ import com.utp.quesale.academics.application.dtos.AcademicDtos.CatalogDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.MaterialDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.MaterialFileDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.ProfessorDetailDto;
+import com.utp.quesale.academics.application.dtos.AcademicDtos.ProfessorRankingDto;
 import com.utp.quesale.academics.application.dtos.AcademicDtos.ReviewDto;
 import com.utp.quesale.academics.application.services.AcademicAccess;
 import com.utp.quesale.academics.domain.aggregates.CatalogEntry;
@@ -15,6 +16,7 @@ import com.utp.quesale.academics.domain.repositories.AcademicRepositories.Materi
 import com.utp.quesale.academics.domain.repositories.AcademicRepositories.ProfessorRepository;
 import com.utp.quesale.academics.domain.repositories.AcademicRepositories.ReviewRepository;
 import com.utp.quesale.academics.domain.services.AcademicTextPolicy;
+import com.utp.quesale.academics.domain.services.ProfessorRanking;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,7 @@ import java.util.List;
 public class AcademicQueryHandler {
     public static final int LIMIT = 50;
     public static final int REVIEWS = 100;
+    public static final int RANKING_REVIEWS = 2000;
 
     private final CourseRepository courses;
     private final ProfessorRepository professors;
@@ -66,6 +69,21 @@ public class AcademicQueryHandler {
                         r.getAuthorId().equals(studentId), r.getCreatedAt()))
                 .toList();
         return new ProfessorDetailDto(professor.getId(), professor.getName(), round(rating), round(difficulty), visible.size(), dtos);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProfessorRankingDto> ranking(Long studentId, Long courseId, ProfessorRanking.Order order) {
+        Long universityId = access.universityOf(studentId);
+        List<ProfessorReview> visible = reviews.findActiveByUniversity(universityId, RANKING_REVIEWS).stream()
+                .filter(r -> courseId == null || courseId.equals(r.getCourseId()))
+                .filter(r -> !access.hiddenBetween(studentId, r.getAuthorId()))
+                .toList();
+        return ProfessorRanking.rank(visible, order == null ? ProfessorRanking.Order.BEST : order).stream()
+                .limit(LIMIT)
+                .map(s -> new ProfessorRankingDto(s.professorId(),
+                        professors.findById(s.professorId()).map(CatalogEntry::getName).orElse(""),
+                        s.averageRating(), s.averageDifficulty(), s.reviewCount(), s.recommended()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
